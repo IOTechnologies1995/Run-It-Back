@@ -188,6 +188,8 @@ export class WorldVisualPool {
         }
       }
     }
+    this.mats.plasmaHalo.uniforms.time.value = elapsedTime;
+    this.mats.rippleWave.uniforms.time.value = elapsedTime;
     // Animate visible gold collectibles (smooth spin + bob)
     const bob = Math.sin(elapsedTime * 4.2) * 0.1;
     const rotY = elapsedTime * 2.6;
