@@ -7,15 +7,30 @@ const scenes=[
 ['YOUR ONLY CHANCE','Harvest tachyons. Manipulate the timeline. Stay ahead of your duplicate. If it touches you, neither of you will exist.'],
 ['RUN','There is no rescue coming. There is no going home. There is only forward.']
 ];
-export function StoryComic({onFinish,sound}:{onFinish:()=>void;sound:number}){
- const [page,setPage]=useState(0),[auto,setAuto]=useState(true),[missing,setMissing]=useState(false);
- const next=()=>page===5?onFinish():setPage(p=>Math.min(5,p+1));
- useEffect(()=>{if(!auto||page===5)return;const t=window.setTimeout(()=>setPage(p=>Math.min(5,p+1)),9500);return()=>clearTimeout(t)},[auto,page]);
- useEffect(()=>{if(!sound)return;let ctx:AudioContext|undefined;try{ctx=new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime([82,110,55,65,130,98][page],ctx.currentTime);g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(sound*.08,ctx.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.4);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.5)}catch{}return()=>{if(ctx)void ctx.close().catch(()=>{})}},[page,sound]);
- return <section className="fixed inset-0 z-[70] bg-[#020812] text-cyan-100 flex flex-col justify-center gap-4 p-5" aria-label="Project RECURSION story">
- <div className="flex justify-between text-xs tracking-widest"><span>RECURSION // 0{page+1}/06</span><button onClick={onFinish}>SKIP</button></div>
- <button onClick={next} className="relative w-full overflow-hidden border border-cyan-400" aria-label="Advance story">
- {!missing?<img key={page} className="story-panel w-full object-contain" src={import.meta.env.BASE_URL+'story/panel-'+(page+1)+'.jpg'} onError={()=>setMissing(true)} alt={scenes[page][0]}/>:<div className="h-48 bg-gradient-to-br from-cyan-950 to-slate-950 flex items-center justify-center text-4xl font-mono">0{page+1}</div>}
- </button><h1 className="text-2xl font-bold tracking-wider">{scenes[page][0]}</h1><p className="text-sm leading-relaxed">{scenes[page][1]}</p>
- <div className="flex gap-2"><button disabled={page===0} onClick={()=>setPage(p=>p-1)} className="holo-pane p-3">BACK</button><button onClick={()=>setAuto(a=>!a)} className="holo-pane p-3">{auto?'PAUSE AUTO':'AUTO'}</button><button onClick={next} className="flex-1 bg-cyan-400 text-slate-950 p-3 font-bold">{page===5?'CONTINUE':'NEXT'}</button></div></section>
+const art=(p:number)=>import.meta.env.BASE_URL+'story/panel-'+(p+1)+'.jpg';
+export function StoryComic({onFinish,sound,reducedEffects}:{onFinish:()=>void;sound:number;reducedEffects:boolean}){
+ const [page,setPage]=useState(0),[auto,setAuto]=useState(true),[missing,setMissing]=useState<number[]>([]);
+ const [outgoing,setOutgoing]=useState<number|null>(null);
+ const [systemReduced,setSystemReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const reduced=reducedEffects||systemReduced;
+ useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setSystemReduced(m.matches);m.addEventListener('change',update);return()=>m.removeEventListener('change',update)},[]);
+ useEffect(()=>{for(let i=0;i<6;i++){const img=new Image();img.src=art(i)}},[]);
+ const go=(target:number)=>{if(outgoing!==null||target<0||target>5||target===page)return;if(!reduced)setOutgoing(page);setPage(target)};
+ const next=()=>{if(outgoing!==null)return;if(page===5)onFinish();else go(page+1)};
+ useEffect(()=>{if(outgoing===null)return;const t=window.setTimeout(()=>setOutgoing(null),850);return()=>clearTimeout(t)},[outgoing]);
+ useEffect(()=>{if(!auto||page===5||outgoing!==null)return;const t=window.setTimeout(()=>{if(!reduced)setOutgoing(page);setPage(p=>Math.min(5,p+1))},[11000,10500,8500,12500,12000,9500][page]);return()=>clearTimeout(t)},[auto,page,outgoing,reduced]);
+ useEffect(()=>{if(!sound)return;let ctx:AudioContext|undefined;try{ctx=new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime([82,110,55,65,130,98][page],ctx.currentTime);g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(sound*.08,ctx.currentTime+.4);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+2.6);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+2.8)}catch{}return()=>{if(ctx)void ctx.close().catch(()=>{})}},[page,sound]);
+ const picture=(p:number,animated:boolean)=>missing.includes(p)?<div className="comic-fallback">0{p+1}</div>:<img draggable={false} className={animated?'comic-art comic-pan-'+p:'comic-art'} src={art(p)} onError={()=>setMissing(old=>old.includes(p)?old:[...old,p])} alt={scenes[p][0]}/>;
+ return <section className="comic-screen" aria-label="Project RECURSION story" data-comic-static={reduced}>
+ <header className="comic-header"><span>PROJECT RECURSION // 0{page+1}/06</span><button onClick={onFinish}>SKIP</button></header>
+ <div className="comic-body">
+ <button onClick={next} disabled={outgoing!==null} className="comic-stage" aria-label="Advance story">
+ <div key={page} className="comic-leaf">{picture(page,!reduced)}</div>
+ {outgoing!==null&&!reduced&&<div className="comic-leaf comic-turn" aria-hidden="true">{picture(outgoing,false)}</div>}
+ </button>
+ <div key={page} className="comic-narration" aria-live="polite"><h1>{scenes[page][0]}</h1><p>{scenes[page][1]}</p></div>
+ </div>
+ <footer className="comic-footer"><div className="comic-progress">{scenes.map((_,i)=><span key={i} className={i<=page?'active':''}/>)}</div>
+ <div className="flex gap-2"><button disabled={page===0||outgoing!==null} onClick={()=>go(page-1)} className="holo-pane p-3">BACK</button><button onClick={()=>setAuto(a=>!a)} className="holo-pane p-3">{auto?'PAUSE AUTO':'AUTO'}</button><button disabled={outgoing!==null} onClick={next} className="flex-1 bg-cyan-400 text-slate-950 p-3 font-bold">{page===5?'CONTINUE':'NEXT'}</button></div>
+ {reduced&&<p className="text-xs text-slate-400">Static presentation · Reduced visual effects enabled</p>}</footer></section>
 }
