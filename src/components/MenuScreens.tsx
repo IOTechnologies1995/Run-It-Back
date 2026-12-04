@@ -46,7 +46,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 7.3
+          Run It Back - Alpha 7.4
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -369,6 +369,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="border-t border-slate-800 pt-3 text-sm text-slate-200">
+          <h3 className="font-semibold text-cyan-200">Camera perspective</h3>
+          <div className="flex gap-2 my-3">{(['THIRD','FIRST'] as const).map(p=><button key={p} aria-pressed={settings.perspective===p} className={'flex-1 p-3 border '+(settings.perspective===p?'border-cyan-300 bg-cyan-950':'border-slate-600')} onClick={()=>onUpdateSettings({...settings,perspective:p})}>{p==='FIRST'?'First person':'Third person'}</button>)}</div>
           <h3 className="font-semibold text-cyan-200">Visual accessibility</h3>
           <p className="text-xs my-2">Bloom is disabled in this diagnostic build. Reduced effects limits camera shake, temporal flashes and distortion. This does not guarantee safety for photosensitive players.</p>
           <label className="flex gap-3"><input type="checkbox" checked={settings.reducedEffects} onChange={e=>onUpdateSettings({...settings,reducedEffects:e.target.checked})}/> Reduced visual effects</label>
@@ -641,7 +643,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 7.3
+            Run It Back - Alpha 7.4
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
