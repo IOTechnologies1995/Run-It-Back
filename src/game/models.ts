@@ -1,4 +1,10 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+let subjectAsset: Promise<THREE.Group> | undefined;
+function loadSubject(): Promise<THREE.Group> {
+  return subjectAsset ??= new GLTFLoader().loadAsync('./subject07/runner.gltf').then(g => g.scene);
+}
 import { MaterialLibrary } from './materials';
 import { ObstacleKind, WORLD_CONSTANTS } from './types';
 
@@ -193,6 +199,22 @@ export function createRunnerRig(
     shadowDisc.rotation.x = -Math.PI / 2;
     shadowDisc.position.set(0, 0.03, 0);
     root.add(shadowDisc);
+  }
+
+  if (!isEcho) {
+    void loadSubject().then(source => {
+      const model = clone(source);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      if (!Number.isFinite(size.y) || size.y < .01) throw new Error('Invalid Subject 07 bounds');
+      const scale = 1.9 / size.y;
+      model.scale.multiplyScalar(scale);
+      model.position.set(-((bounds.min.x+bounds.max.x)/2)*scale,-bounds.min.y*scale,-((bounds.min.z+bounds.max.z)/2)*scale);
+      model.rotation.y = Math.PI;
+      // Foundation preview only; animation integration follows in a separate build.
+      for (const child of bodyPivot.children) child.visible = false;
+      bodyPivot.add(model);
+    }).catch(error => console.warn('Subject 07 unavailable; retaining fallback runner', error));
   }
 
   return {
