@@ -747,7 +747,18 @@ export class RunItBackEngine {
     this.keyLight.target.position.set(0, 0, this.menuCruiseZ - 14);
   }
 
+  private echoWarningCooldown = 0;
   private stepPlaying(dt: number): void {
+    const warningEcho=this.temporal.echo;
+    const warningDistance=Math.abs(warningEcho.distanceDelta);
+    const warningThreat=this.settings.perspective==='FIRST' && warningEcho.active && warningEcho.sameBranch ? Math.max(0,1-warningDistance/24):0;
+    this.echoWarningCooldown=Math.max(0,this.echoWarningCooldown-dt);
+    if(warningThreat>0 && this.echoWarningCooldown===0){
+      this.audio.playEchoWarning(warningThreat);
+      if(warningDistance<=5)triggerHaptic(this.settings.hapticsEnabled,25);
+      this.echoWarningCooldown=2.4-warningThreat*1.7;
+    }
+    if(warningThreat===0)this.echoWarningCooldown=0;
     this.surgeFlash = Math.max(0, this.surgeFlash - dt);
     const events = this.physics.step(dt, this.world);
 
