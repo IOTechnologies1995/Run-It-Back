@@ -46,7 +46,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 7.1
+          Run It Back - Alpha 7.1.1
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -368,9 +368,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </p>
         </div>
 
-        <label className="text-sm text-cyan-100">Bloom intensity (High only) · {Math.round(settings.bloomIntensity/.55*100)}%
-          <input className="w-full accent-cyan-400" type="range" min="0" max=".55" step=".01" value={settings.bloomIntensity} onChange={e=>onUpdateSettings({...settings,bloomIntensity:Number(e.target.value)})}/>
-        </label>
+        <div className="border-t border-slate-800 pt-3 text-sm text-slate-200">
+          <h3 className="font-semibold text-cyan-200">Visual accessibility</h3>
+          <p className="text-xs my-2">Bloom is disabled in this diagnostic build. Reduced effects limits camera shake, temporal flashes and distortion. This does not guarantee safety for photosensitive players.</p>
+          <label className="flex gap-3"><input type="checkbox" checked={settings.reducedEffects} onChange={e=>onUpdateSettings({...settings,reducedEffects:e.target.checked})}/> Reduced visual effects</label>
+        </div>
         <label className="flex gap-3 text-sm text-cyan-100"><input type="checkbox" checked={settings.storyEveryRun} onChange={e=>onUpdateSettings({...settings,storyEveryRun:e.target.checked})}/> Show story before every new run</label>
         {/* Swipe Sensitivity */}
         <div>
@@ -639,7 +641,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 7.1
+            Run It Back - Alpha 7.1.1
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
