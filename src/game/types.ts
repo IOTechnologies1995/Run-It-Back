@@ -30,6 +30,7 @@ export enum InputAction {
   RIGHT = 'RIGHT',
   JUMP = 'JUMP',
   SLIDE = 'SLIDE',
+  SURGE = 'SURGE',
   ANCHOR = 'ANCHOR',
   PAUSE = 'PAUSE',
 }
@@ -149,6 +150,8 @@ export interface HudSnapshot {
   distance: number;
   speedKmh: number;
   coinsCollected: number;
+  surgeEnergy: number;
+  surgeFlash: number;
   rewindsUsed: number;
   isStumbling: boolean;
   stumbleRemaining: number;
@@ -175,7 +178,7 @@ export const WORLD_CONSTANTS = {
   LANE_WIDTH: 2.6,
   TRACK_WIDTH: 8.4,
   BRANCH_HALF_SPREAD: 6.2, // Left branch at -6.2, Right branch at +6.2 (12.4m center-to-center)
-  PLAYER_START_SPEED: 9.5,
+  PLAYER_START_SPEED: 12,
   PLAYER_MAX_SPEED: 16.0,
   SPEED_RAMP_PER_SECOND: 0.035,
   GRAVITY: 38.0,
@@ -192,6 +195,8 @@ export const WORLD_CONSTANTS = {
   ECHO_GRACE_SEC: 1.0,
   TIMELINE_SAMPLE_RATE: 60,
   MAX_TIMELINE_FRAMES: 3600, // 60 seconds cap for memory efficiency
+  SURGE_COST: 20,
+  SURGE_DISTANCE: 66,
   COIN_SCORE: 25,
   DISTANCE_SCORE_PER_METER: 2,
 } as const;
