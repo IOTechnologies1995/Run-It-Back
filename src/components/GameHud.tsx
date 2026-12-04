@@ -17,6 +17,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   hud,
   onPause,
 }) => {
+  const isSurging = hud.state === GameState.SURGING;
   const isRewinding = hud.state === GameState.REWINDING;
   const cooldownPct = Math.round(hud.anchorCooldown * 100);
   const canAnchor = hud.state === GameState.PLAYING && hud.anchorCooldown <= 0.01;
@@ -154,11 +155,14 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
       </div>
 
+      {isSurging && <div className="fixed inset-0 pointer-events-none z-20 flex justify-center pt-[28vh]" style={{background:'radial-gradient(ellipse at center, transparent 25%, rgba(34,211,238,' + (hud.surgeFlash * .5) + ') 100%)'}}>
+        <div className="text-cyan-100 font-bold tracking-widest text-sm">TRAVERSING TIMELINE</div>
+      </div>}
       {hud.surgeFlash > 0 && <div className="fixed inset-0 pointer-events-none border-8 border-cyan-300/50" style={{opacity: hud.surgeFlash / 1.5}} />}
       {/* Bottom Ergonomic Thumb-Zone Temporal Control Bar */}
       <div className="safe-pb px-4 w-full max-w-2xl mx-auto">
         <div className="mb-2 rounded-xl bg-[#080d1a]/90 border border-cyan-500/40 p-2">
-          <div className="flex justify-between text-xs text-cyan-200"><span>{hud.surgeEnergy >= WORLD_CONSTANTS.SURGE_COST ? 'SURGE READY · Double tap' : 'Temporal energy'}</span><span>{hud.surgeEnergy}/{WORLD_CONSTANTS.SURGE_COST}</span></div>
+          <div className="flex justify-between text-xs text-cyan-200"><span>{hud.surgeEnergy >= WORLD_CONSTANTS.SURGE_COST ? 'SURGE READY · Double tap' : 'Temporal fragments'}</span><span>{hud.surgeEnergy}/{WORLD_CONSTANTS.SURGE_COST}</span></div>
           <div className="mt-1 h-2 bg-slate-800 rounded overflow-hidden"><div className="h-full bg-cyan-400" style={{width: (100 * hud.surgeEnergy / WORLD_CONSTANTS.SURGE_COST) + '%'}} /></div>
         </div>
         <div className="flex items-end justify-between gap-3">
