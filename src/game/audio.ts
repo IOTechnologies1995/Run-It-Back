@@ -231,6 +231,17 @@ export class SoundEngine {
     }
   }
 
+  public playEchoWarning(threat: number): void {
+    const ctx=this.ready(); if(!ctx || this.volume<=0)return;
+    const now=ctx.currentTime;
+    for(const offset of threat>=.5?[0,.17]:[0]){
+      const o=ctx.createOscillator(),g=ctx.createGain(),t=now+offset;
+      o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(48,t+.19);
+      g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime((.045+threat*.07)*this.volume,t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.21);
+      o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.23);
+    }
+  }
+
   public playStumble(): void {
     const ctx = this.ready();
     if (!ctx) return;
