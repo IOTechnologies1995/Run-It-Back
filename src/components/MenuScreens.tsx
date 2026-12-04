@@ -51,7 +51,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 3
+          Run It Back - Alpha 4
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -113,7 +113,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
         </div>
 
         <p className="text-center text-[11px] text-slate-400 pt-1">
-          Swipe to move · Tap to anchor · Keyboard: arrows / WASD / E
+          PROJECT RECURSION · Subject 07 · Tap to rewind · Double tap to Surge
         </p>
       </div>
     </div>
@@ -575,10 +575,14 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
               The Echo & Temporal Paradox
             </h3>
             <p className="text-xs text-slate-300">
-              After your first temporal jump, a hostile red Echo emerges and replays your exact previously recorded movements and pathway choices. Physical contact with The Echo ends the run immediately via a Temporal Paradox. Take alternate branches at forks to split away from your Echo.
+              Project RECURSION's containment failure trapped Subject 07 in a reconstructing timeline. Each rewind leaves a residual version of you, the Echo, which pursues its original counterpart. Physical contact with The Echo ends the run immediately via a Temporal Paradox. Take alternate branches at forks to split away from your Echo.
             </p>
           </div>
 
+          <div className="border-t border-slate-800 pt-3">
+            <h3 className="text-xs font-semibold text-cyan-400">Temporal Surge</h3>
+            <p>Collect 75 temporal fragments, then double tap (Q on keyboard) to leap forward through time. Your score remains intact. The Echo survives.</p>
+          </div>
           <div className="border-t border-slate-800 pt-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
               Obstacles & Hazards
@@ -635,7 +639,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 3
+            Run It Back - Alpha 4
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
@@ -643,7 +647,7 @@ export const AboutModal: React.FC<{
         </div>
 
         <p className="text-xs text-slate-300 leading-relaxed">
-          Run It Back is a fully offline 3D sci-fi endless runner built with Three.js, TypeScript, and React. Designed for portrait Android play and future Capacitor packaging, it combines deterministic branching corridors, object-pooled 60 FPS rendering, procedural Web Audio synthesis, rolling temporal anchors, and a movement-replaying hostile Echo.
+          Run It Back is a fully offline 3D sci-fi endless runner built with Three.js, TypeScript, and React. Designed for portrait Android play and Capacitor Android packaging, it combines deterministic branching corridors, object-pooled 60 FPS rendering, procedural Web Audio synthesis, rolling temporal anchors, and a movement-replaying hostile Echo.
         </p>
 
         <div className="border-t border-slate-800 pt-3 grid grid-cols-2 gap-3 text-xs">
