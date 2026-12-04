@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   graphicsQuality: GraphicsQuality.HIGH,
   bloomIntensity: .22,
   reducedEffects: true,
+  perspective: 'THIRD',
   storyEveryRun: false,
   soundEnabled: true,
   soundVolume: 0.75,
@@ -32,6 +33,7 @@ export function loadSettings(): GameSettings {
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<GameSettings>;
     return {
+      perspective: parsed.perspective === 'FIRST' ? 'FIRST' : 'THIRD',
       reducedEffects: parsed.reducedEffects !== false,
       bloomIntensity: typeof parsed.bloomIntensity === 'number' && Number.isFinite(parsed.bloomIntensity) ? Math.max(0,Math.min(.55,parsed.bloomIntensity)) : .22,
       storyEveryRun: parsed.storyEveryRun === true,
