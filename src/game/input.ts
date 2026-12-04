@@ -32,7 +32,7 @@ export class InputController {
     if(enabled!==this.motionEnabled)this.calibrateMotion();
     this.motionEnabled=enabled;this.motionSensitivity=sensitivity;this.motionDeadZone=deadZone;
   }
-  public calibrateMotion():void{this.neutral=null;this.filtered=0;this.motionZone=0;this.lastSensor=0;}
+  public calibrateMotion():void{this.neutral=null;this.filtered=0;this.lastSensor=0;}
   public motionTarget():number|null{
     if(!this.motionEnabled || this.neutral===null || performance.now()-this.lastSensor>500 || document.hidden)return null;
     const a=this.filtered;
