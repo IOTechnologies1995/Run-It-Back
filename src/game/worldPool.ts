@@ -298,6 +298,8 @@ export class WorldVisualPool {
       const reactor = scenery.getObjectByName('reactor');
       const lab = scenery.getObjectByName('laboratory');
       const sector = Math.floor(data.index / 8) % 3;
+      const dataCenter = scenery.getObjectByName('dataCenter');
+      if (dataCenter) dataCenter.visible = sector === 2 && this.quality !== GraphicsQuality.LOW;
       if (reactor) reactor.visible = sector === 1 && data.index % 2 === 0;
       if (lab) lab.visible = sector === 0 && this.quality !== GraphicsQuality.LOW;
       const fracture = scenery.getObjectByName('fracture');
