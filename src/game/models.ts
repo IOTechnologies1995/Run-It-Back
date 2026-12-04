@@ -383,27 +383,13 @@ export function createObstacleMesh(kind: ObstacleKind, mats: MaterialLibrary): T
 
 export function createCollectibleMesh(mats: MaterialLibrary): THREE.Group {
   const g = new THREE.Group();
-  const core = new THREE.Mesh(
-    new THREE.SphereGeometry(0.30, 12, 8),
-    mats.goldCore
-  );
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),mats.goldCore);
   g.add(core);
-
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.40, 0.018, 5, 24),
-    mats.goldRing
-  );
-  ring.rotation.x = Math.PI / 3;
-  g.add(ring);
-  const corona = new THREE.Mesh(new THREE.IcosahedronGeometry(.39,0),mats.goldRing);
-  corona.scale.set(.16,1,.16); g.add(corona);
-  const ray = corona.clone(); ray.rotation.z = Math.PI/2; g.add(ray);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(.40,12,8),mats.plasmaHalo);
+  g.add(halo);
   return g;
 }
 
-/**
- * Architectural megastructure rib arch + flanking sci-fi monolith pylons.
- */
 export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THREE.Group {
   const group = new THREE.Group();
   const half = spanWidth * .5;
@@ -413,10 +399,10 @@ export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THR
     mesh.position.set(x,y,z); group.add(mesh); return mesh;
   };
   // Continuous architectural envelope, entirely outside the playable corridor.
-  box(spanWidth+1,.5,len,0,6.5,0,mats.sceneryMetal);
+  box(spanWidth+1,.5,len,0,10.5,0,mats.sceneryMetal);
   box(spanWidth+1,.4,len,0,-2.8,0,mats.sceneryMetal);
   for (const side of [-1,1]) {
-    box(.5,9,len,side*half,2,0,mats.deckMetalTrim);
+    box(.5,13,len,side*half,4,0,mats.deckMetalTrim);
     box(.12,.18,len,side*(half-.3),5.7,0,mats.cyanSubtleGlow);
     box(.65,6.5,.55,side*(half-.35),3,0,mats.sceneryMetal);
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(4,2),mats.facilityPanel);
@@ -425,7 +411,7 @@ export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THR
     box(.65,1.1,3.5,side*(half-.55),.55,-5,mats.sceneryMetal);
     box(.08,.22,2.8,side*(half-.9),1.05,-5,mats.sceneryAccent);
   }
-  box(spanWidth*.65,.12,.5,0,6.19,0,mats.cyanGlow);
+  box(spanWidth*.65,.12,.5,0,10.19,0,mats.cyanGlow);
   // A separate decorative anomaly can be revealed in later sectors.
   const anomaly = new THREE.Mesh(new THREE.DodecahedronGeometry(.65,0),mats.purpleAnchorCore);
   anomaly.name='fracture'; anomaly.position.set(half-1.2,4.8,-4);
