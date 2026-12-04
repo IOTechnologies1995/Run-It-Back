@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { StoryComic } from './components/StoryComic';
 import { GameHud } from './components/GameHud';
 import {
   AboutModal,
@@ -68,6 +69,7 @@ export default function App() {
   }));
   const [launch, setLaunch] = useState<number | null>(null);
   const [intro, setIntro] = useState(false);
+  const [replay, setReplay] = useState(false);
   const [modal, setModal] = useState<ModalView>('NONE');
 
   // Mount Three.js engine once inside isolated canvas ref container
@@ -105,13 +107,13 @@ export default function App() {
   }, [launch]);
 
   const beginMission = () => {
-    if (localStorage.getItem('rib-recursion-intro') === 'seen') handlePlay();
-    else setIntro(true);
+    if (!settings.storyEveryRun && localStorage.getItem('rib-comic-v1') === 'seen') handlePlay();
+    else { setReplay(false); setIntro(true); }
   };
   const finishIntro = () => {
-    localStorage.setItem('rib-recursion-intro','seen');
+    localStorage.setItem('rib-comic-v1','seen');
     setIntro(false);
-    handlePlay();
+    if (!replay) handlePlay();
   };
 
   const handlePause = useCallback(() => {
@@ -168,22 +170,12 @@ export default function App() {
         <MainMenuOverlay
           highScores={highScores}
           onPlay={beginMission}
+          onStory={()=>{setReplay(true);setIntro(true);}}
           onOpenModal={setModal}
         />
       )}
 
-      {intro && <div className="fixed inset-0 z-50 bg-[#050812] text-cyan-100 flex flex-col justify-center p-8 gap-5">
-        <div className="text-xs tracking-[0.3em] text-cyan-400">CLASSIFIED // PROJECT RECURSION</div>
-        <h1 className="text-3xl font-bold">Containment failure</h1>
-        <div className="font-mono text-sm leading-relaxed space-y-3">
-          <p>Subject 07 remains conscious. Temporal navigation device online.</p>
-          <p>The experiment succeeded. Containment did not. The facility is caught in a reconstructing timeline.</p>
-          <p className="text-rose-400">Duplicate temporal signature detected. Each rewind leaves an Echo. Contact will collapse your timeline.</p>
-          <p>Recover tachyons. Tap to anchor and rewind. Collect 75 tachyons and double tap to Surge forward.</p>
-          <p className="text-xl font-bold">RUN.</p>
-        </div>
-        <button className="bg-cyan-400 text-slate-950 rounded-none p-4 font-bold" onClick={finishIntro}>Begin escape</button>
-      </div>}
+      {intro && <StoryComic onFinish={finishIntro} sound={settings.soundEnabled ? settings.soundVolume : 0}/> }
       {launch !== null && <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#041a30]/80" role="status">
         <div className="holo-pane p-8 w-[85%] text-center launch-panel">
           <p className="text-xs tracking-widest text-cyan-300">PROJECT RECURSION // 07</p>
