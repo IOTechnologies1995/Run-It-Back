@@ -376,6 +376,8 @@ export function createObstacleMesh(kind: ObstacleKind, mats: MaterialLibrary): T
     ring.scale.set(w*.49*scale,height*.49*scale,1);
     ring.position.set(0,center,i*.08); group.add(ring);
   }
+  const wave = new THREE.Mesh(new THREE.PlaneGeometry(w,height),mats.rippleWave);
+  wave.position.set(0,center,0); group.add(wave);
   const edge = new THREE.Mesh(new THREE.BoxGeometry(w,.065,.09),mat);
   edge.position.set(0,overhead?1.46:height,0); group.add(edge);
   return group;
