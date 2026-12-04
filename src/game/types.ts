@@ -138,6 +138,9 @@ export interface GameSettings {
   motionSensitivity: number;
   motionDeadZone: number;
   storyEveryRun: boolean;
+  masterVolume: number;
+  ambienceVolume: number;
+  echoVolume: number;
   musicVolume: number;
   soundEnabled: boolean;
   soundVolume: number; // 0..1
