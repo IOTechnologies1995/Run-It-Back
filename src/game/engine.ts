@@ -283,6 +283,7 @@ export class RunItBackEngine {
     this.settings = { ...next };
     this.audio.configure(next.soundEnabled, next.soundVolume);
     this.input.setSensitivity(next.swipeSensitivity);
+    this.input.configureMotion(next.motionEnabled,next.motionSensitivity,next.motionDeadZone);
     this.worldPool.setQuality(next.graphicsQuality);
 
     const dprCap = this.isSoftwareGl
@@ -307,6 +308,7 @@ export class RunItBackEngine {
   }
 
   public startNewRun(): void {
+    this.input.calibrateMotion();
     this.audio.unlock();
     this.world.reset();
     this.worldPool.clearAll();
@@ -363,6 +365,7 @@ export class RunItBackEngine {
 
   public resumeGame(): void {
     if (this.state === GameState.PAUSED) {
+      this.input.calibrateMotion();
       this.audio.unlock();
       this.state = GameState.PLAYING;
       this.lastTickMs = performance.now();
@@ -749,6 +752,7 @@ export class RunItBackEngine {
 
   private echoWarningCooldown = 0;
   private stepPlaying(dt: number): void {
+    this.input.stepMotion(dt,this.physics.lane);
     const warningEcho=this.temporal.echo;
     const warningDistance=Math.abs(warningEcho.distanceDelta);
     const warningThreat=this.settings.perspective==='FIRST' && warningEcho.active && warningEcho.sameBranch ? Math.max(0,1-warningDistance/24):0;
