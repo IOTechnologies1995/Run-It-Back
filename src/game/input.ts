@@ -13,6 +13,22 @@ const THRESHOLDS: Record<SwipeSensitivity, number> = {
  * Ignores touch events originating from interactive HUD controls (`data-hud-control`).
  */
 export class InputController {
+  private tapTimer: ReturnType<typeof setTimeout> | null = null;
+  public cancelPendingTap(): void {
+    if (this.tapTimer !== null) clearTimeout(this.tapTimer);
+    this.tapTimer = null;
+  }
+  private registerTap(): void {
+    if (this.tapTimer !== null) {
+      this.cancelPendingTap();
+      this.callback(InputAction.SURGE);
+    } else {
+      this.tapTimer = setTimeout(() => {
+        this.tapTimer = null;
+        this.callback(InputAction.ANCHOR);
+      }, 220);
+    }
+  }
   private targetEl: HTMLElement | null = null;
   private callback: InputCallback;
   private sensitivity: SwipeSensitivity = SwipeSensitivity.NORMAL;
@@ -58,6 +74,7 @@ export class InputController {
   }
 
   public detach(): void {
+    this.cancelPendingTap();
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('mousemove', this.handleMouseMove);
     window.removeEventListener('mouseup', this.handleMouseUp);
@@ -99,6 +116,10 @@ export class InputController {
       case 'KeyS':
         e.preventDefault();
         this.callback(InputAction.SLIDE);
+        break;
+      case 'KeyQ':
+        e.preventDefault();
+        this.callback(InputAction.SURGE);
         break;
       case 'KeyE':
       case 'KeyF':
@@ -152,7 +173,7 @@ export class InputController {
       const dy = t.clientY - this.touchStartY;
       const distance = Math.hypot(dx, dy);
       if (distance >= THRESHOLDS[this.sensitivity]) this.emitDirectional(dx, dy);
-      else if (Math.max(distance, this.touchMaxDistance) <= 10 && performance.now() - this.touchStartedAt <= 300) this.callback(InputAction.ANCHOR);
+      else if (Math.max(distance, this.touchMaxDistance) <= 10 && performance.now() - this.touchStartedAt <= 300) this.registerTap();
     }
     this.handleTouchCancel();
   };
