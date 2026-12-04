@@ -33,12 +33,21 @@ export const GameHud: React.FC<GameHudProps> = ({
         ? `${Math.abs(hud.echo.distanceMeters)}m ahead`
         : 'Close range';
 
+  const proximity = firstPerson && hud.echo.active && hud.echo.sameBranch ? Math.max(0,Math.min(1,hud.echo.threatLevel)) : 0;
+  const distance = Math.abs(hud.echo.distanceMeters);
+  const warning = distance <= 5 ? 'CRITICAL: PARADOX IMMINENT' : distance <= 12 ? 'WARNING: ECHO NEARBY' : 'ECHO DETECTED';
   const branchNote = !hud.echo.sameBranch
     ? ` · ${hud.echo.branch === 'LEFT' ? 'Left path' : hud.echo.branch === 'RIGHT' ? 'Right path' : 'Center'}`
     : '';
 
   return (
     <div className="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between">
+      {firstPerson && <div aria-hidden="true" className="fixed inset-0 pointer-events-none" style={{
+        opacity: proximity > 0 ? (reducedEffects ? .65 : .15 + proximity * .65) : 0,
+        transition: reducedEffects ? 'none' : 'opacity 450ms ease-out',
+        background: reducedEffects ? 'transparent' : 'radial-gradient(ellipse at center, transparent 58%, rgba(190,18,50,.65) 100%)',
+        border: reducedEffects ? '3px solid #be3650' : 'none'
+      }}/>}
       {/* Temporal Rewind Distortion Overlay (compositor-only, zero backdrop-filter) */}
       {isRewinding && !reducedEffects && (
         <div className="fixed inset-0 pointer-events-none z-20 overflow-hidden">
@@ -131,13 +140,14 @@ export const GameHud: React.FC<GameHudProps> = ({
                 <span className="text-xs font-semibold truncate">
                   {firstPerson ? (hud.echo.distanceMeters>0?'↓ ':hud.echo.distanceMeters<0?'↑ ':'• ') : ''}The Echo: {echoRelation}
                   {branchNote}
+                  {proximity > 0 && <span className="block text-[10px] tracking-wide">{warning}</span>}
                 </span>
               </div>
               <div className="w-20 h-1.5 rounded-none bg-rose-950 overflow-hidden shrink-0">
                 <div
                   className="h-full bg-rose-500 transition-transform duration-100 origin-left"
                   style={{
-                    transform: `scaleX(${Math.max(0.12, hud.echo.threatLevel)})`,
+                    transform: `scaleX(${Math.max(0, hud.echo.threatLevel)})`,
                   }}
                 />
               </div>
