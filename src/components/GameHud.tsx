@@ -63,7 +63,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       {/* Top Compact Bar: Score, Distance, High Score & Pause */}
       <div className="safe-pt px-4 w-full max-w-2xl mx-auto">
         <div className="flex items-start justify-between gap-3">
-          <div className="bg-[#06151d]/85 border border-cyan-500/20 rounded-none px-3.5 py-2 flex items-center gap-4">
+          <div className="holo-pane border border-cyan-500/20 rounded-none px-3.5 py-2 flex items-center gap-4">
             <div>
               <div className="text-[11px] text-slate-400 leading-none mb-1">
                 SCORE
@@ -101,7 +101,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             data-hud-control="true"
             onClick={onPause}
             aria-label="Pause game"
-            className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-none bg-[#06151d]/85 border border-cyan-500/40 text-slate-100 hover:border-cyan-400/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
+            className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-none holo-pane border border-cyan-500/40 text-slate-100 hover:border-cyan-400/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
           >
             <Pause className="w-5 h-5" />
           </button>
@@ -161,13 +161,13 @@ export const GameHud: React.FC<GameHudProps> = ({
       {hud.surgeFlash > 0 && <div className="fixed inset-0 pointer-events-none border-8 border-cyan-300/50" style={{opacity: hud.surgeFlash / 1.5}} />}
       {/* Bottom Ergonomic Thumb-Zone Temporal Control Bar */}
       <div className="safe-pb px-4 w-full max-w-2xl mx-auto">
-        <div className="mb-2 rounded-none bg-[#06151d]/85 border border-cyan-500/40 p-2">
-          <div className="flex justify-between text-xs text-cyan-200"><span>{hud.surgeEnergy >= WORLD_CONSTANTS.SURGE_COST ? 'SURGE READY · Double tap' : 'TEMPORAL ENERGY'}</span><span>{hud.surgeEnergy}/{WORLD_CONSTANTS.SURGE_COST}</span></div>
+        <div className="mb-2 rounded-none holo-pane border border-cyan-500/40 p-2">
+          <div className="flex justify-between text-xs text-cyan-200"><span>{hud.surgeEnergy >= WORLD_CONSTANTS.SURGE_COST ? 'SURGE READY · Double tap' : 'TACHYON CHARGE'}</span><span>{hud.surgeEnergy}/{WORLD_CONSTANTS.SURGE_COST}</span></div>
           <div className="mt-1 h-2 bg-slate-800 rounded overflow-hidden"><div className="h-full bg-cyan-400" style={{width: (100 * hud.surgeEnergy / WORLD_CONSTANTS.SURGE_COST) + '%'}} /></div>
         </div>
         <div className="flex items-end justify-between gap-3">
           {/* Anchor Status Indicators (Unboxed typography inside compact status panel) */}
-          <div className="bg-[#06151d]/85 border border-purple-500/25 rounded-none px-3.5 py-2.5 flex flex-col gap-1 min-w-[144px]">
+          <div className="holo-pane border border-purple-500/25 rounded-none px-3.5 py-2.5 flex flex-col gap-1 min-w-[144px]">
             <div className="flex items-center justify-between gap-3 text-xs">
               <span className="text-purple-300 font-semibold">ANCHOR A</span>
               <span className="font-mono-tabular text-slate-200">
