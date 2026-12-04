@@ -100,6 +100,8 @@ export class RunItBackEngine {
   private score = 0;
   private maxDistanceReached = 0;
   private coinsCollected = 0;
+  private surgeEnergy = 0;
+  private surgeFlash = 0;
 
   // Rewind interpolation state
   private rewindElapsed = 0;
@@ -308,6 +310,9 @@ export class RunItBackEngine {
     this.score = 0;
     this.maxDistanceReached = 0;
     this.coinsCollected = 0;
+    this.surgeEnergy = 0;
+    this.surgeFlash = 0;
+    this.input.cancelPendingTap();
     this.deathCause = DeathCause.NONE;
     this.isNewHighScore = false;
     this.cameraShake = 0;
@@ -338,6 +343,7 @@ export class RunItBackEngine {
   }
 
   public pauseGame(): void {
+    this.input.cancelPendingTap();
     if (this.state === GameState.PLAYING) {
       this.state = GameState.PAUSED;
       this.audio.suspend();
@@ -355,6 +361,7 @@ export class RunItBackEngine {
   }
 
   public returnToMenu(): void {
+    this.input.cancelPendingTap();
     this.state = GameState.MENU;
     this.menuCruiseZ = this.physics.z;
     this.echoRig.root.visible = false;
@@ -400,6 +407,37 @@ export class RunItBackEngine {
     }
   }
 
+  private triggerSurge(): void {
+    if (this.state !== GameState.PLAYING || this.surgeEnergy < WORLD_CONSTANTS.SURGE_COST) return;
+    const snap = this.physics.captureSnapshot();
+    const target = this.world.getSegmentIndexAtZ(snap.z - WORLD_CONSTANTS.SURGE_DISTANCE);
+    // Only land in a straight corridor with a clear approach; never teleport into a fork or gap.
+    for (let i = target; i < target + 12; i++) {
+      const seg = this.world.getSegment(i);
+      if (seg.kind !== SegmentKind.STRAIGHT) continue;
+      const corridor = seg.corridors[0];
+      for (const lane of [snap.lane, 0, -1, 1] as const) {
+        if (corridor.obstacles.some(o => o.lane === lane && o.localZ < 10) ||
+            corridor.gaps.some(g => g.lanes.includes(lane) && g.localZStart < 10)) continue;
+        const z = seg.zStart - 1;
+        if (z > snap.z - WORLD_CONSTANTS.SURGE_DISTANCE) continue;
+        this.surgeEnergy = 0;
+        this.surgeFlash = 1.5;
+        this.physics.restoreSnapshot({...snap, z, x: lane * WORLD_CONSTANTS.LANE_WIDTH,
+          lane, branchKey: 'MAIN', branchCenterX: 0, y: 0, vy: 0,
+          isGrounded: true, isSliding: false, slideTimer: 0, stumbleTimer: 0, speed: snap.baseSpeed});
+        this.maxDistanceReached = Math.max(this.maxDistanceReached, -z);
+        this.temporal.onSurge(snap, this.physics.captureSnapshot());
+        this.worldPool.syncWindow(z, this.world, this.elapsedTime);
+        this.playerRig.root.position.set(this.physics.x, 0, z);
+        this.audio.playTemporalRewind();
+        triggerHaptic(this.settings.hapticsEnabled, [25, 25, 45]);
+        this.emitHud();
+        return;
+      }
+    }
+  }
+
   private handleInput(action: InputAction): void {
     if (action === InputAction.PAUSE) {
       if (this.state === GameState.PLAYING) this.pauseGame();
@@ -430,6 +468,9 @@ export class RunItBackEngine {
         if (this.physics.requestSlide()) {
           this.audio.playSlide();
         }
+        break;
+      case InputAction.SURGE:
+        this.triggerSurge();
         break;
       case InputAction.ANCHOR:
         this.triggerAnchorAction();
@@ -640,6 +681,7 @@ export class RunItBackEngine {
   }
 
   private stepPlaying(dt: number): void {
+    this.surgeFlash = Math.max(0, this.surgeFlash - dt);
     const events = this.physics.step(dt, this.world);
 
     if (events.jumped) {
@@ -663,6 +705,7 @@ export class RunItBackEngine {
     if (events.coinsCollected.length > 0) {
       for (const c of events.coinsCollected) {
         this.coinsCollected += 1;
+        this.surgeEnergy = Math.min(WORLD_CONSTANTS.SURGE_COST, this.surgeEnergy + 1);
         this.score += WORLD_CONSTANTS.COIN_SCORE;
         this.worldPool.hideCollectedCoin(c.id);
         this.spawnBurst(c.x, c.y, c.z, this.goldPartMat, 9, 5.5);
@@ -894,6 +937,8 @@ export class RunItBackEngine {
       distance: Math.max(0, Math.floor(-this.physics.z)),
       speedKmh: Math.round(this.physics.speed * 3.6),
       coinsCollected: this.coinsCollected,
+      surgeEnergy: this.surgeEnergy,
+      surgeFlash: this.surgeFlash,
       rewindsUsed: this.temporal.rewindsUsed,
       isStumbling: this.physics.stumbleTimer > 0,
       stumbleRemaining: this.physics.stumbleTimer,
