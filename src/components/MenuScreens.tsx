@@ -51,7 +51,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 5
+          Run It Back - Alpha 5.1
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -77,7 +77,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
         <button
           type="button"
           onClick={onPlay}
-          className="w-full min-h-[54px] px-6 py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.98] text-slate-950 font-display font-bold text-base tracking-wider flex items-center justify-center gap-2.5 transition-transform shadow-lg shadow-cyan-950/50 cursor-pointer"
+          className="w-full min-h-[54px] px-6 py-3.5 rounded-none bg-cyan-400 hover:bg-cyan-300 active:scale-[0.98] text-slate-950 font-display font-bold text-base tracking-wider flex items-center justify-center gap-2.5 transition-transform shadow-lg shadow-cyan-950/50 cursor-pointer"
         >
           <Play className="w-5 h-5 fill-slate-950" />
           <span>Play</span>
@@ -87,7 +87,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal('SETTINGS')}
-            className="min-h-[48px] px-3 py-2.5 rounded-xl bg-[#0c1324]/92 border border-slate-700/80 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[48px] px-3 py-2.5 rounded-none bg-[#0c1324]/92 border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
           >
             <Settings className="w-4 h-4 text-cyan-400" />
             <span className="whitespace-nowrap">Settings</span>
@@ -96,7 +96,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal('HOW_TO_PLAY')}
-            className="min-h-[48px] px-3 py-2.5 rounded-xl bg-[#0c1324]/92 border border-slate-700/80 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[48px] px-3 py-2.5 rounded-none bg-[#0c1324]/92 border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
           >
             <HelpCircle className="w-4 h-4 text-purple-400" />
             <span className="whitespace-nowrap">How to Play</span>
@@ -105,7 +105,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal('ABOUT')}
-            className="min-h-[48px] px-3 py-2.5 rounded-xl bg-[#0c1324]/92 border border-slate-700/80 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[48px] px-3 py-2.5 rounded-none bg-[#0c1324]/92 border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
           >
             <Info className="w-4 h-4 text-amber-400" />
             <span className="whitespace-nowrap">About</span>
@@ -137,7 +137,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 z-30 bg-[#050812]/82 flex items-center justify-center p-5 pointer-events-auto">
-      <div className="w-full max-w-sm rounded-2xl bg-[#0b1222] border border-slate-700/80 p-6 flex flex-col gap-5">
+      <div className="w-full max-w-sm rounded-none bg-[#071820] border border-cyan-500/40 p-6 flex flex-col gap-5">
         <div className="text-center">
           <h2 className="font-display text-2xl font-bold text-slate-50">
             Paused
@@ -152,7 +152,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
           <button
             type="button"
             onClick={onResume}
-            className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+            className="w-full min-h-[48px] px-5 py-3 rounded-none bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer"
           >
             <Play className="w-4 h-4 fill-slate-950" />
             <span>Resume</span>
@@ -161,7 +161,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
           <button
             type="button"
             onClick={onRestart}
-            className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[#131d34] hover:bg-[#1a2744] border border-slate-700/80 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-none bg-[#131d34] hover:bg-[#1a2744] border border-cyan-500/40 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 text-cyan-400" />
             <span>Restart Run</span>
@@ -170,7 +170,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[#131d34] hover:bg-[#1a2744] border border-slate-700/80 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-none bg-[#131d34] hover:bg-[#1a2744] border border-cyan-500/40 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             <Settings className="w-4 h-4 text-slate-300" />
             <span>Settings</span>
@@ -179,7 +179,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
           <button
             type="button"
             onClick={onMainMenu}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl text-slate-400 hover:text-slate-100 text-sm font-medium cursor-pointer"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-none text-slate-400 hover:text-slate-100 text-sm font-medium cursor-pointer"
           >
             Main Menu
           </button>
@@ -232,7 +232,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
 
   return (
     <div className="fixed inset-0 z-30 bg-[#050812]/84 flex items-center justify-center p-5 pointer-events-auto">
-      <div className="w-full max-w-sm rounded-2xl bg-[#0b1222] border border-slate-700/85 p-6 flex flex-col gap-5">
+      <div className="w-full max-w-sm rounded-none bg-[#071820] border border-cyan-500/40 p-6 flex flex-col gap-5">
         <div className="text-center">
           <p className={`text-xs font-semibold uppercase tracking-wider ${cause.accentClass}`}>
             Run Ended
@@ -253,7 +253,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
             </div>
             {hud.isNewHighScore && (
               <div className="mt-0.5 text-[11px] font-semibold text-cyan-300">
-                New High Score
+                New High SCORE
               </div>
             )}
           </div>
@@ -287,7 +287,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
           <button
             type="button"
             onClick={onRestart}
-            className="w-full min-h-[50px] px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.98] text-slate-950 font-display font-bold text-sm tracking-wider flex items-center justify-center gap-2 transition-transform cursor-pointer"
+            className="w-full min-h-[50px] px-5 py-3 rounded-none bg-cyan-400 hover:bg-cyan-300 active:scale-[0.98] text-slate-950 font-display font-bold text-sm tracking-wider flex items-center justify-center gap-2 transition-transform cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Run It Back</span>
@@ -296,7 +296,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
           <button
             type="button"
             onClick={onMainMenu}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#131d34] hover:bg-[#1a2744] border border-slate-700/80 text-slate-200 font-medium text-sm cursor-pointer"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-none bg-[#131d34] hover:bg-[#1a2744] border border-cyan-500/40 text-slate-200 font-medium text-sm cursor-pointer"
           >
             Main Menu
           </button>
@@ -323,7 +323,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 bg-[#050812]/88 flex items-center justify-center p-4 pointer-events-auto">
-      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl bg-[#0b1222] border border-slate-700/85 p-5 flex flex-col gap-5">
+      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-none bg-[#071820] border border-cyan-500/40 p-5 flex flex-col gap-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-slate-50">
             Settings
@@ -331,7 +331,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] rounded-xl text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-none text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
             aria-label="Close settings"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -343,7 +343,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="text-sm font-medium text-slate-200 mb-2">
             Graphics Quality
           </div>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#070c18] border border-slate-800">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-none bg-[#070c18] border border-slate-800">
             {(
               [
                 [GraphicsQuality.LOW, 'Low'],
@@ -357,7 +357,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() =>
                   onUpdateSettings({ ...settings, graphicsQuality: val })
                 }
-                className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[40px] rounded-none text-xs font-semibold transition-colors cursor-pointer ${
                   settings.graphicsQuality === val
                     ? 'bg-cyan-500 text-slate-950'
                     : 'text-slate-400 hover:text-slate-100'
@@ -377,7 +377,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="text-sm font-medium text-slate-200 mb-2">
             Swipe Sensitivity
           </div>
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#070c18] border border-slate-800">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-none bg-[#070c18] border border-slate-800">
             {(
               [
                 [SwipeSensitivity.LOW, 'Low'],
@@ -391,7 +391,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() =>
                   onUpdateSettings({ ...settings, swipeSensitivity: val })
                 }
-                className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[40px] rounded-none text-xs font-semibold transition-colors cursor-pointer ${
                   settings.swipeSensitivity === val
                     ? 'bg-cyan-500 text-slate-950'
                     : 'text-slate-400 hover:text-slate-100'
@@ -422,7 +422,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   soundEnabled: !settings.soundEnabled,
                 })
               }
-              className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold cursor-pointer ${
+              className={`min-h-[36px] px-3.5 rounded-none text-xs font-semibold cursor-pointer ${
                 settings.soundEnabled
                   ? 'bg-cyan-500 text-slate-950'
                   : 'bg-slate-800 text-slate-300'
@@ -473,7 +473,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 hapticsEnabled: !settings.hapticsEnabled,
               })
             }
-            className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0 ${
+            className={`min-h-[36px] px-3.5 rounded-none text-xs font-semibold cursor-pointer shrink-0 ${
               settings.hapticsEnabled
                 ? 'bg-cyan-500 text-slate-950'
                 : 'bg-slate-800 text-slate-300'
@@ -492,7 +492,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="min-h-[40px] px-3.5 rounded-lg border border-rose-500/40 text-rose-300 hover:bg-rose-950/40 text-xs font-medium whitespace-nowrap cursor-pointer"
+              className="min-h-[40px] px-3.5 rounded-none border border-rose-500/40 text-rose-300 hover:bg-rose-950/40 text-xs font-medium whitespace-nowrap cursor-pointer"
             >
               Reset Scores
             </button>
@@ -504,14 +504,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   onResetScores();
                   setConfirmReset(false);
                 }}
-                className="min-h-[40px] px-3 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+                className="min-h-[40px] px-3 rounded-none bg-rose-600 text-white text-xs font-semibold cursor-pointer"
               >
                 Confirm
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="min-h-[40px] px-2.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer"
+                className="min-h-[40px] px-2.5 rounded-none bg-slate-800 text-slate-300 text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -522,7 +522,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[46px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm cursor-pointer"
+          className="w-full min-h-[46px] rounded-none bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm cursor-pointer"
         >
           Done
         </button>
@@ -536,7 +536,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
 }) => {
   return (
     <div className="fixed inset-0 z-40 bg-[#050812]/88 flex items-center justify-center p-4 pointer-events-auto">
-      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl bg-[#0b1222] border border-slate-700/85 p-5 flex flex-col gap-4">
+      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-none bg-[#071820] border border-cyan-500/40 p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-slate-50">
             How to Play
@@ -544,7 +544,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] rounded-xl text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-none text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
             aria-label="Close guide"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -563,7 +563,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
 
           <div className="border-t border-slate-800 pt-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-1">
-              Rolling Temporal Anchors (Point A & Point B)
+              Rolling Temporal Anchors (ANCHOR A & ANCHOR B)
             </h3>
             <p className="text-xs text-slate-300">
               Tap the gameplay screen (or press E / Shift) to drop Point A. Tap again to set Point B and immediately rewind back to Point A, restoring your exact position and movement state. Setting another anchor replaces the oldest anchor and rewinds you to the preceding anchor. World layouts stay identical, and previously collected gold points cannot be collected twice.
@@ -607,7 +607,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[46px] mt-1 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm cursor-pointer"
+          className="w-full min-h-[46px] mt-1 rounded-none bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-sm cursor-pointer"
         >
           Got It
         </button>
@@ -622,7 +622,7 @@ export const AboutModal: React.FC<{
 }> = ({ highScores, onClose }) => {
   return (
     <div className="fixed inset-0 z-40 bg-[#050812]/88 flex items-center justify-center p-4 pointer-events-auto">
-      <div className="w-full max-w-md rounded-2xl bg-[#0b1222] border border-slate-700/85 p-5 flex flex-col gap-4">
+      <div className="w-full max-w-md rounded-none bg-[#071820] border border-cyan-500/40 p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-slate-50">
             About
@@ -630,7 +630,7 @@ export const AboutModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] rounded-xl text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-none text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
             aria-label="Close about"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -639,7 +639,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 5
+            Run It Back - Alpha 5.1
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
@@ -668,7 +668,7 @@ export const AboutModal: React.FC<{
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[46px] mt-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm cursor-pointer"
+          className="w-full min-h-[46px] mt-1 rounded-none bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm cursor-pointer"
         >
           Close
         </button>
