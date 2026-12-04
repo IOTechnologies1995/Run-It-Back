@@ -134,6 +134,9 @@ export interface GameSettings {
   bloomIntensity: number;
   reducedEffects: boolean;
   perspective: 'FIRST' | 'THIRD';
+  motionEnabled: boolean;
+  motionSensitivity: number;
+  motionDeadZone: number;
   storyEveryRun: boolean;
   soundEnabled: boolean;
   soundVolume: number; // 0..1
