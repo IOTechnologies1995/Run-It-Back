@@ -168,7 +168,7 @@ export class PlayerPhysics {
     // Progressive speed ramp
     this.baseSpeed = Math.min(
       WORLD_CONSTANTS.PLAYER_MAX_SPEED,
-      this.baseSpeed + (this.elapsedRunTime > 30 ? WORLD_CONSTANTS.SPEED_RAMP_PER_SECOND * dt : 0)
+      this.baseSpeed + (this.elapsedRunTime > 15 ? WORLD_CONSTANTS.SPEED_RAMP_PER_SECOND * dt : 0)
     );
 
     if (this.stumbleTimer > 0) {
