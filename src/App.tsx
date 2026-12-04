@@ -172,7 +172,7 @@ export default function App() {
           <p>Recover temporal fragments. Tap to anchor and rewind. Collect 75 fragments and double tap to Surge forward.</p>
           <p className="text-xl font-bold">RUN.</p>
         </div>
-        <button className="bg-cyan-400 text-slate-950 rounded-xl p-4 font-bold" onClick={finishIntro}>Begin escape</button>
+        <button className="bg-cyan-400 text-slate-950 rounded-none p-4 font-bold" onClick={finishIntro}>Begin escape</button>
       </div>}
       {/* Pause Menu */}
       {hud.state === GameState.PAUSED && modal === 'NONE' && (
