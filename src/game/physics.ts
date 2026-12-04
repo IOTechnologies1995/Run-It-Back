@@ -34,12 +34,18 @@ export class PlayerPhysics {
   public stumbleTimer = 0;
   public runCycle = 0;
 
+  private analogTarget:number|null=null;
+  public setAnalogTarget(value:number|null):void{
+    if(value===null && this.analogTarget!==null)this.lane=Math.max(-1,Math.min(1,Math.round((this.x-this.branchCenterX)/WORLD_CONSTANTS.LANE_WIDTH))) as -1|0|1;
+    this.analogTarget=value;
+  }
   private jumpBufferTimer = 0;
   private pendingBranchChoice: BranchKey | null = null;
   private hitObstacleIds: Map<string, number> = new Map();
   private elapsedRunTime = 0;
 
   public reset(): void {
+    this.analogTarget=null;
     this.x = 0;
     this.y = 0;
     this.z = 0;
@@ -61,6 +67,7 @@ export class PlayerPhysics {
   }
 
   public restoreSnapshot(snap: PlayerSnapshot): void {
+    this.analogTarget=null;
     this.x = snap.x;
     this.y = snap.y;
     this.z = snap.z;
@@ -111,6 +118,7 @@ export class PlayerPhysics {
       this.pendingBranchChoice = dir < 0 ? 'LEFT' : 'RIGHT';
     }
 
+    this.analogTarget=null;
     const nextLane = Math.max(-1, Math.min(1, this.lane + dir)) as -1 | 0 | 1;
     if (nextLane !== this.lane) {
       this.lane = nextLane;
@@ -191,6 +199,9 @@ export class PlayerPhysics {
     const localZ = seg.zStart - this.z; // [0..SEGMENT_LENGTH]
     const segT = Math.max(0, Math.min(1, localZ / WORLD_CONSTANTS.SEGMENT_LENGTH));
 
+    if(this.analogTarget!==null && this.branchKey==='MAIN' && seg.kind===SegmentKind.FORK && Math.abs(this.analogTarget)>.35){
+      this.pendingBranchChoice=this.analogTarget<0?'LEFT':'RIGHT';
+    }
     if (seg.kind === SegmentKind.FORK) {
       if (this.branchKey === 'MAIN') {
         if (this.pendingBranchChoice) {
@@ -198,7 +209,7 @@ export class PlayerPhysics {
           events.branchSelected = this.branchKey;
         } else if (segT > 0.55) {
           // Commit cleanly to side based on lane position
-          this.branchKey = this.lane < 0 ? 'LEFT' : 'RIGHT';
+          this.branchKey = (this.analogTarget ?? this.lane) < 0 ? 'LEFT' : 'RIGHT';
           events.branchSelected = this.branchKey;
         }
       }
@@ -235,8 +246,12 @@ export class PlayerPhysics {
     }
 
     // Smooth lateral lane damping
-    const targetX = this.branchCenterX + this.lane * WORLD_CONSTANTS.LANE_WIDTH;
-    this.x += (targetX - this.x) * (1 - Math.exp(-28 * dt));
+    const targetX = this.branchCenterX + (this.analogTarget ?? this.lane) * WORLD_CONSTANTS.LANE_WIDTH;
+    this.x += (targetX - this.x) * (1 - Math.exp(-(this.analogTarget===null?28:8) * dt));
+    if(this.analogTarget!==null){
+      this.x=Math.max(this.branchCenterX-WORLD_CONSTANTS.LANE_WIDTH,Math.min(this.branchCenterX+WORLD_CONSTANTS.LANE_WIDTH,this.x));
+      this.lane=Math.max(-1,Math.min(1,Math.round((this.x-this.branchCenterX)/WORLD_CONSTANTS.LANE_WIDTH))) as -1|0|1;
+    }
 
     // Slide timer
     if (this.isSliding) {
@@ -267,7 +282,7 @@ export class PlayerPhysics {
         ) {
           for (const gLane of gap.lanes) {
             const laneCenter = gLane * WORLD_CONSTANTS.LANE_WIDTH;
-            if (Math.abs(playerLocalX - laneCenter) < WORLD_CONSTANTS.LANE_WIDTH * 0.44) {
+            if (Math.abs(playerLocalX - laneCenter) < WORLD_CONSTANTS.LANE_WIDTH * (this.analogTarget===null?.44:.5)) {
               overGap = true;
               break;
             }
@@ -356,7 +371,7 @@ export class PlayerPhysics {
         const dx = Math.abs(this.x - obsX);
         const dz = Math.abs(this.z - obsZ);
 
-        if (dx > 0.96 || dz > 0.78) continue;
+        if (dx > (this.analogTarget===null?.96:WORLD_CONSTANTS.LANE_WIDTH*.5+.15) || dz > 0.78) continue;
 
         if (obs.kind === ObstacleKind.STUMBLE_BARRIER) {
           // Height 0.85m — jumpable! Hitting causes a stumble speed drop
