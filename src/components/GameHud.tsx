@@ -11,12 +11,14 @@ import { GameState, HudSnapshot, WORLD_CONSTANTS } from '../game/types';
 interface GameHudProps {
   hud: HudSnapshot;
   reducedEffects: boolean;
+  firstPerson: boolean;
   onPause: () => void;
 }
 
 export const GameHud: React.FC<GameHudProps> = ({
   hud,
   reducedEffects,
+  firstPerson,
   onPause,
 }) => {
   const isSurging = hud.state === GameState.SURGING;
@@ -127,7 +129,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
                 <span className="text-xs font-semibold truncate">
-                  The Echo: {echoRelation}
+                  {firstPerson ? (hud.echo.distanceMeters>0?'↓ ':hud.echo.distanceMeters<0?'↑ ':'• ') : ''}The Echo: {echoRelation}
                   {branchNote}
                 </span>
               </div>
@@ -162,6 +164,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         <div className="text-cyan-100 font-bold tracking-widest text-sm">TRAVERSING TIMELINE</div>
       </div>}
       {!reducedEffects && hud.surgeFlash > 0 && <div className="fixed inset-0 pointer-events-none border-8 border-cyan-300/50" style={{opacity: hud.surgeFlash / 1.5}} />}
+      {firstPerson && <div className="absolute bottom-[25%] right-4 border border-cyan-400/60 bg-slate-950/85 px-3 py-2 text-xs text-cyan-200 font-mono" aria-label="Temporal device status">07 // TND<br/>{isRewinding?'REWIND':isSurging?'SURGE':hud.anchorB?'ANCHORS A+B':hud.anchorA?'ANCHOR A':'STANDBY'}</div>}
       {/* Bottom Ergonomic Thumb-Zone Temporal Control Bar */}
       <div className="safe-pb px-4 w-full max-w-2xl mx-auto">
         <div className="mb-2 rounded-none holo-pane border border-cyan-500/40 p-2">
