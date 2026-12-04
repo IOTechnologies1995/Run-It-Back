@@ -34,7 +34,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
   const ctx = canvas.getContext('2d')!;
 
   // Dark metallic brushed base
-  ctx.fillStyle = '#14649a';
+  ctx.fillStyle = '#09304c';
   ctx.fillRect(0, 0, 512, 512);
 
   // Brushed directional grain
@@ -203,14 +203,14 @@ export function createMaterialLibrary(
 
   const deckMain = new THREE.MeshStandardMaterial({
     map: deckTex,
-    transparent: true, opacity: .72, emissive: new THREE.Color('#124d85'), emissiveIntensity: .65,
+    transparent: true, opacity: .57, emissive: new THREE.Color('#092c55'), emissiveIntensity: .35,
     metalness: 0.72,
     roughness: 0.65,
   });
 
   const deckFork = new THREE.MeshStandardMaterial({
     map: forkTex,
-    transparent: true, opacity: .78,
+    transparent: true, opacity: .64,
     metalness: 0.68,
     roughness: 0.32,
     emissive: new THREE.Color('#083344'),
@@ -218,7 +218,7 @@ export function createMaterialLibrary(
   });
 
   const deckMetalTrim = new THREE.MeshStandardMaterial({
-    color: '#46525b',
+    color: '#101c2a',
     metalness: 0.86,
     roughness: 0.28,
   });
@@ -240,8 +240,8 @@ export function createMaterialLibrary(
   });
 
   const goldCore = new THREE.MeshStandardMaterial({
-    color: '#fbbf24',
-    emissive: new THREE.Color('#d97706'),
+    color: '#fff2b0',
+    emissive: new THREE.Color('#ffad20'),
     emissiveIntensity: 2.2,
     metalness: 0.15,
     roughness: 0.14,
@@ -349,7 +349,7 @@ export function createMaterialLibrary(
   });
 
   const sceneryMetal = new THREE.MeshStandardMaterial({
-    color: '#29343d',
+    color: '#080f1a',
     metalness: 0.82,
     roughness: 0.38,
   });
