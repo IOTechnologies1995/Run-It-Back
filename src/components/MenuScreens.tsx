@@ -23,12 +23,14 @@ export type ModalView = 'NONE' | 'SETTINGS' | 'HOW_TO_PLAY' | 'ABOUT';
 interface MainMenuProps {
   highScores: HighScoreData;
   onPlay: () => void;
+  onStory: () => void;
   onOpenModal: (view: ModalView) => void;
 }
 
 export const MainMenuOverlay: React.FC<MainMenuProps> = ({
   highScores,
   onPlay,
+  onStory,
   onOpenModal,
 }) => {
   return (
@@ -44,7 +46,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 6.2
+          Run It Back - Alpha 6.3
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -76,6 +78,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           <span>INITIATE RUN</span>
         </button>
 
+        <button className="holo-pane p-3 text-cyan-100" onClick={onStory}>REPLAY STORY</button>
         <div className="grid grid-cols-3 gap-2.5">
           <button
             type="button"
@@ -365,6 +368,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </p>
         </div>
 
+        <label className="text-sm text-cyan-100">Bloom intensity (High only) · {Math.round(settings.bloomIntensity/.55*100)}%
+          <input className="w-full accent-cyan-400" type="range" min="0" max=".55" step=".01" value={settings.bloomIntensity} onChange={e=>onUpdateSettings({...settings,bloomIntensity:Number(e.target.value)})}/>
+        </label>
+        <label className="flex gap-3 text-sm text-cyan-100"><input type="checkbox" checked={settings.storyEveryRun} onChange={e=>onUpdateSettings({...settings,storyEveryRun:e.target.checked})}/> Show story before every new run</label>
         {/* Swipe Sensitivity */}
         <div>
           <div className="text-sm font-medium text-slate-200 mb-2">
@@ -632,7 +639,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 6.1
+            Run It Back - Alpha 6.3
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
