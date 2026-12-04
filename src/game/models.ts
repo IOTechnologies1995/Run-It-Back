@@ -384,49 +384,57 @@ export function createCollectibleMesh(mats: MaterialLibrary): THREE.Group {
 
 export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THREE.Group {
   const group = new THREE.Group();
-  const half = spanWidth * .5;
-  const len = WORLD_CONSTANTS.SEGMENT_LENGTH;
-  const box = (w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material,parent=group) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-    mesh.position.set(x,y,z); parent.add(mesh); return mesh;
+  const half=spanWidth*.5, len=WORLD_CONSTANTS.SEGMENT_LENGTH;
+  const box=(w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material,parent:THREE.Group)=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;
   };
-  // All decorative architecture stays beyond the collision corridor.
-  for (const side of [-1,1]) {
-    const x=side*(half+5);
-    box(1,19,len,x+side*3,7,0,mats.sceneryMetal);
-    box(6,.4,len,x,-2.6,0,mats.deckMetalTrim);
-    box(.24,.22,len,x-side*2.9,-2.3,0,mats.cyanGlow);
-    box(.7,18,.8,x,6,0,mats.deckMetalTrim);
-    box(.12,12,.12,x-side*.48,5,-.5,mats.cyanSubtleGlow);
-    box(2.8,.3,1.2,x,10,-6,mats.deckMetalTrim);
-    box(2.8,.08,.12,x,9.8,-6.6,mats.cyanGlow);
-    box(.13,16,.14,x-side*.4,6,0,mats.cyanGlow);
-    box(5,.5,len,x,7.5,0,mats.sceneryMetal);
-    box(.16,.18,len,x-side*2.5,7.2,0,mats.cyanGlow);
-  }
-  const lab=new THREE.Group(); lab.name='laboratory'; group.add(lab);
-  const reactor=new THREE.Group(); reactor.name='reactor'; group.add(reactor);
+  // Extruded chamfered equipment housings, with a recessed face and integrated trim.
+  const housing=(w:number,h:number,d:number,x:number,y:number,z:number,side:number,parent:THREE.Group)=>{
+    const c=Math.min(w,h)*.13;
+    const shape=new THREE.Shape();shape.moveTo(-w/2+c,-h/2);shape.lineTo(w/2-c,-h/2);shape.lineTo(w/2,-h/2+c);shape.lineTo(w/2,h/2-c);shape.lineTo(w/2-c,h/2);shape.lineTo(-w/2+c,h/2);shape.lineTo(-w/2,h/2-c);shape.lineTo(-w/2,-h/2+c);shape.closePath();
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:1,steps:1});
+    geo.translate(0,0,-d/2);
+    const m=new THREE.Mesh(geo,mats.sceneryMetal);m.rotation.y=-side*Math.PI/2;m.position.set(x,y,z);parent.add(m);
+  };
+  const lab=new THREE.Group();lab.name='laboratory';group.add(lab);
+  const data=new THREE.Group();data.name='dataCenter';group.add(data);
+  const reactor=new THREE.Group();reactor.name='reactor';group.add(reactor);
   for(const side of [-1,1]){
-    const x=side*(half+4.5);
-    box(4,.35,12,x,1,0,mats.deckMetalTrim,lab);
-    box(4,.25,12,x,5.5,0,mats.deckMetalTrim,lab);
-    box(.12,.12,12,x-side*2,5.25,0,mats.cyanGlow,lab);
-    for(const z of [-5,0,5]){
-      box(.25,4.5,.25,x-side*2,3.3,z,mats.deckMetalTrim,lab);
-      box(1.8,.9,2,x,1.65,z,mats.sceneryMetal,lab);
-      const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.2),mats.facilityPanel);
-      screen.rotation.y=-side*Math.PI/2;screen.position.set(x-side*.95,2.7,z);lab.add(screen);
+    const x=side*(half+5.5), face=x-side*1.2;
+    box(1,15,len,x+side*3,5,0,mats.sceneryMetal,group);
+    box(6,.45,len,x,-2.4,0,mats.deckMetalTrim,group);
+    for(const z of [-len*.25,len*.25]){
+      housing(len*.47,9,1.3,x+side*2,3.5,z,side,group);
+      box(.13,7.6,len*.40,x+side*1.22,3.5,z,mats.deckMetalTrim,group);
+      box(.15,.16,len*.38,x+side*1.1,7.1,z,mats.cyanSubtleGlow,group);
+      box(.15,.16,len*.38,x+side*1.1,-.1,z,mats.cyanSubtleGlow,group);
+      for(let k=0;k<4;k++)box(.18,.16,len*.26,x+side*1.05,1.2+k*.35,z,mats.sceneryMetal,group);
     }
-    const core=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,12,16),mats.purpleAnchorCore);
-    core.position.set(x,5,0);reactor.add(core);
-    for(const y of [0,4,8,11]){
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.12,6,32),mats.cyanGlow);
-      ring.rotation.x=Math.PI/2;ring.position.set(x,y,0);reactor.add(ring);
+    box(5,.6,len,x,9,0,mats.deckMetalTrim,group);
+    box(.12,.12,len,x-side*2.4,8.6,0,mats.cyanSubtleGlow,group);
+    for(const z of [-6,6]){
+      housing(3.5,2.5,2.1,x,.1,z,side,lab);
+      box(2.6,.18,3.8,x,1.5,z,mats.deckMetalTrim,lab);
+      const screen=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.5),mats.facilityPanel);screen.rotation.y=-side*Math.PI/2;screen.position.set(face,2.5,z);lab.add(screen);
+      box(.15,.1,2.6,face,1.6,z,mats.cyanSubtleGlow,lab);
+      housing(4.2,6.5,2.2,x,2,z,side,data);
+      for(let k=0;k<6;k++){
+        box(.16,.65,3.6,face, -.3+k*.86,z,mats.deckMetalTrim,data);
+        box(.19,.08,2.9,face-side*.12,-.3+k*.86,z,mats.cyanSubtleGlow,data);
+      }
     }
-    box(3,.5,3,x,-1,0,mats.deckMetalTrim,reactor);
-    for(const offset of [-1.9,1.9]){
-      box(.28,13,.28,x+offset,5,0,mats.deckMetalTrim,reactor);
-      box(.09,11,.09,x+offset,5,.2,mats.cyanSubtleGlow,reactor);
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,7,20),mats.purpleAnchorCore);core.position.set(x,3,0);reactor.add(core);
+    for(const y of [-1,7]){
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(2.15,1.7,1.2,12),mats.deckMetalTrim);cap.position.set(x,y,0);reactor.add(cap);
+    }
+    for(const y of [0,2.5,5.5]){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.85,.18,6,24),mats.deckMetalTrim);ring.rotation.x=Math.PI/2;ring.position.set(x,y,0);reactor.add(ring);
+    }
+    for(let k=0;k<6;k++){
+      const a=k*Math.PI/3;
+      const px=x+Math.cos(a)*1.85,pz=Math.sin(a)*1.85;
+      box(.28,7.6,.28,px,3,pz,mats.deckMetalTrim,reactor);
+      box(.08,6.5,.08,px,3,pz+.17,mats.cyanSubtleGlow,reactor);
     }
   }
   const fracture=new THREE.Mesh(new THREE.DodecahedronGeometry(.65,0),mats.purpleAnchorCore);
