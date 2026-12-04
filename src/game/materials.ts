@@ -34,7 +34,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
   const ctx = canvas.getContext('2d')!;
 
   // Dark metallic brushed base
-  ctx.fillStyle = '#35404a';
+  ctx.fillStyle = '#14649a';
   ctx.fillRect(0, 0, 512, 512);
 
   // Brushed directional grain
@@ -59,7 +59,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
   }
 
   // Luminous cyan outer edge strips
-  ctx.fillStyle = '#53737b';
+  ctx.fillStyle = '#75eaff';
   ctx.fillRect(8, 0, 10, 512);
   ctx.fillRect(494, 0, 10, 512);
 
@@ -74,7 +74,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
 
   // Center directional chevrons for high-speed flow or fork guidance
   if (isFork) {
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = '#ffe45c';
     ctx.lineWidth = 8;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -94,7 +94,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
       ctx.stroke();
     }
   } else {
-    ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+    ctx.strokeStyle = 'rgba(255, 225, 75, 0.85)';
     ctx.lineWidth = 4;
     for (let row = 0; row < 4; row++) {
       const cy = 64 + row * 128;
@@ -203,12 +203,14 @@ export function createMaterialLibrary(
 
   const deckMain = new THREE.MeshStandardMaterial({
     map: deckTex,
+    transparent: true, opacity: .72, emissive: new THREE.Color('#124d85'), emissiveIntensity: .65,
     metalness: 0.72,
     roughness: 0.65,
   });
 
   const deckFork = new THREE.MeshStandardMaterial({
     map: forkTex,
+    transparent: true, opacity: .78,
     metalness: 0.68,
     roughness: 0.32,
     emissive: new THREE.Color('#083344'),
@@ -240,8 +242,8 @@ export function createMaterialLibrary(
   const goldCore = new THREE.MeshStandardMaterial({
     color: '#fbbf24',
     emissive: new THREE.Color('#d97706'),
-    emissiveIntensity: 0.65,
-    metalness: 0.94,
+    emissiveIntensity: 2.2,
+    metalness: 0.15,
     roughness: 0.14,
   });
 
