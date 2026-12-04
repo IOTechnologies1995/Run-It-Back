@@ -33,14 +33,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 z-20 flex flex-col justify-between safe-pt safe-pb px-5 pointer-events-auto">
-      {/* Subtle vertical scrim for crisp readability over live 3D background */}
-      <div
-        className="fixed inset-0 pointer-events-none -z-10"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(6,10,20,0.82) 0%, rgba(6,10,20,0.38) 45%, rgba(6,10,20,0.9) 100%)',
-        }}
-      />
+      <div className="continuum-menu-bg" aria-hidden="true"><div className="continuum-reactor"/><div className="continuum-grid"/></div>
 
       {/* Top Brand Header */}
       <div className="holo-pane p-5 mt-5 text-center max-w-md mx-auto w-full">
@@ -51,7 +44,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 6.1
+          Run It Back - Alpha 6.2
         </p>
 
         {/* Clean Unboxed High Score Summary */}
