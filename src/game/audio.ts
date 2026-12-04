@@ -13,23 +13,27 @@ export class SoundEngine {
   if(this.musicBus&&this.ctx)this.musicBus.gain.setTargetAtTime(this.musicVolume*.95,this.ctx.currentTime,.15);
  }
  private renderMusic(layer:number):AudioBuffer{
-  const rate=24000,beat=.5,seconds=16,n=rate*seconds;
+  const rate=24000,beat=.5,seconds=64,n=rate*seconds;
   const b=this.ctx!.createBuffer(1,n,rate),out=b.getChannelData(0);
-  const roots=[55,55,43.6535,49], intervals=[0,3,7,12,7,3,10,7];
+  const roots=[55,55,43.6535,49,55,65.406,43.6535,49,36.708,43.6535,55,49,55,43.6535,36.708,49], intervals=[0,3,7,12,7,3,10,7];
   for(let i=0;i<n;i++){
    const t=i/rate,bar=Math.floor(t/4),root=roots[bar],p=t%beat,q=t%.25;
    const sin=(f:number)=>Math.sin(2*Math.PI*f*t);
    const env=Math.min(1,p/.018)*Math.exp(-p*7);
    const fade=Math.min(1,(t%4)/.12,(4-t%4)/.12);
    let v=0;
-   if(layer===0)v=fade*(sin(root)*.12+sin(root*1.5)*.07+sin(root*2.3784)*.045)*( .8+.2*Math.sin(2*Math.PI*t/4));
-   if(layer===1)v=env*(sin(root)*.19+sin(root*2)*.055)+.18*Math.sin(2*Math.PI*(48*p+5*(1-Math.exp(-p*35))))*Math.exp(-p*19)*Math.min(1,p/.005);
+   if(layer===0){
+    const phrase=Math.floor(t/2)%8, melody=[0,7,12,10,7,3,5,7][phrase],f=root*4*Math.pow(2,melody/12),m=t%2;
+    v=fade*(sin(root)*.12+sin(root*1.5)*.07+sin(root*2.3784)*.045+sin(root*4)*.025)+ (sin(f)*.07+sin(f*1.002)*.035)*Math.min(1,m/.22,(2-m)/.4);
+   }
+   if(layer===1)v=env*(sin(root*(Math.floor(t/beat)%4===3?1.5:1))*.19+sin(root*2)*.055)+ (Math.floor(t/beat)%8===7?.045:.12)*Math.sin(2*Math.PI*(48*p+5*(1-Math.exp(-p*35))))*Math.exp(-p*19)*Math.min(1,p/.005);
    if(layer===2){const f=root*4*Math.pow(2,intervals[Math.floor(t/.25)%8]/12);v=(sin(f)*.08+sin(f*2)*.025)*Math.min(1,q/.012)*Math.exp(-q*12);}
    out[i]=v*Math.min(1,t/.015,(seconds-t)/.015);
   }return b;
  }
  public setMusic(momentum:number,threat:number):void{
-  const c=this.ctx;if(!c||!this.musicBus||c.state!=='running'||this.musicVolume<=.001)return;
+  const c=this.ctx;if(!c||!this.musicBus||c.state!=='running')return;
+  if(this.musicVolume<=.001){this.stopMusic();return;}
   if(!this.musicLayers.length){
    if(!this.musicBuffers.length)this.musicBuffers=[0,1,2].map(i=>this.renderMusic(i));
    const start=c.currentTime+.03;
@@ -37,7 +41,7 @@ export class SoundEngine {
   }
   [ .75,Math.max(0,Math.min(1,momentum)),Math.max(0,Math.min(1,threat)) ].forEach((v,i)=>this.musicLayers[i].gain.gain.setTargetAtTime(v,c.currentTime,.35));
  }
- private stopMusic():void{for(const {source,gain} of this.musicLayers){try{source.stop();}catch{}source.disconnect();gain.disconnect();}this.musicLayers=[];}
+ public stopMusic():void{for(const {source,gain} of this.musicLayers){try{source.stop();}catch{}source.disconnect();gain.disconnect();}this.musicLayers=[];}
  private enabled=true;
  private volume=.75;
  private buffers=new Map<Cue,AudioBuffer>();
