@@ -42,11 +42,12 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
         <p className="text-xs font-medium tracking-widest uppercase text-cyan-400 mb-2">
           IO TechTronics
         </p>
+        <img src="/recursion-icon.jpg" alt="Project RECURSION emblem" className="mx-auto mb-3 w-20 h-20 object-contain" />
         <h1 className="font-display text-4xl sm:text-5xl font-bold text-slate-50 tracking-wider text-balance">
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 8.1.4.1
+          Run It Back - Alpha 8.2
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -656,7 +657,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 8.1.4.1
+            Run It Back - Alpha 8.2
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
