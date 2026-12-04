@@ -10,11 +10,13 @@ import { GameState, HudSnapshot, WORLD_CONSTANTS } from '../game/types';
 
 interface GameHudProps {
   hud: HudSnapshot;
+  reducedEffects: boolean;
   onPause: () => void;
 }
 
 export const GameHud: React.FC<GameHudProps> = ({
   hud,
+  reducedEffects,
   onPause,
 }) => {
   const isSurging = hud.state === GameState.SURGING;
@@ -36,7 +38,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   return (
     <div className="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between">
       {/* Temporal Rewind Distortion Overlay (compositor-only, zero backdrop-filter) */}
-      {isRewinding && (
+      {isRewinding && !reducedEffects && (
         <div className="fixed inset-0 pointer-events-none z-20 overflow-hidden">
           <div
             className="absolute inset-0"
@@ -60,6 +62,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
       )}
 
+      {isRewinding && reducedEffects && <div className="absolute top-1/4 inset-x-0 text-center text-purple-200">Temporal Jump Active</div>}
       {/* Top Compact Bar: Score, Distance, High Score & Pause */}
       <div className="safe-pt px-4 w-full max-w-2xl mx-auto">
         <div className="flex items-start justify-between gap-3">
@@ -155,10 +158,10 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
       </div>
 
-      {isSurging && <div className="fixed inset-0 pointer-events-none z-20 flex justify-center pt-[28vh]" style={{background:'radial-gradient(ellipse at center, transparent 25%, rgba(34,211,238,' + (hud.surgeFlash * .5) + ') 100%)'}}>
+      {isSurging && <div className="fixed inset-0 pointer-events-none z-20 flex justify-center pt-[28vh]" style={{background:reducedEffects?'transparent':'radial-gradient(ellipse at center, transparent 25%, rgba(34,211,238,' + (hud.surgeFlash * .5) + ') 100%)'}}>
         <div className="text-cyan-100 font-bold tracking-widest text-sm">TRAVERSING TIMELINE</div>
       </div>}
-      {hud.surgeFlash > 0 && <div className="fixed inset-0 pointer-events-none border-8 border-cyan-300/50" style={{opacity: hud.surgeFlash / 1.5}} />}
+      {!reducedEffects && hud.surgeFlash > 0 && <div className="fixed inset-0 pointer-events-none border-8 border-cyan-300/50" style={{opacity: hud.surgeFlash / 1.5}} />}
       {/* Bottom Ergonomic Thumb-Zone Temporal Control Bar */}
       <div className="safe-pb px-4 w-full max-w-2xl mx-auto">
         <div className="mb-2 rounded-none holo-pane border border-cyan-500/40 p-2">
