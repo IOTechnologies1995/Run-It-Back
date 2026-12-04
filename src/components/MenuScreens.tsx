@@ -46,7 +46,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 7.4.1
+          Run It Back - Alpha 7.5
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -369,6 +369,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="border-t border-slate-800 pt-3 text-sm text-slate-200">
+          <h3 className="font-semibold text-cyan-200">Motion controls</h3>
+          <label className="flex gap-3 my-2"><input type="checkbox" checked={settings.motionEnabled} onChange={e=>onUpdateSettings({...settings,motionEnabled:e.target.checked})}/> Tilt steering</label>
+          {settings.motionEnabled && <div className="space-y-3 text-xs text-cyan-100">
+            <p>Hold the phone comfortably upright when starting or resuming a run to calibrate neutral. Tilt left or right to steer; return to neutral for the center lane. Swipe controls remain available if sensors are unavailable.</p>
+            <label className="block">Tilt sensitivity: {settings.motionSensitivity.toFixed(1)}<input className="block w-full" type="range" min=".5" max="2" step=".1" value={settings.motionSensitivity} onChange={e=>onUpdateSettings({...settings,motionSensitivity:Number(e.target.value)})}/></label>
+            <label className="block">Neutral dead zone: {settings.motionDeadZone}°<input className="block w-full" type="range" min="3" max="15" step="1" value={settings.motionDeadZone} onChange={e=>onUpdateSettings({...settings,motionDeadZone:Number(e.target.value)})}/></label>
+          </div>}
           <h3 className="font-semibold text-cyan-200">Camera perspective</h3>
           <div className="flex gap-2 my-3">{(['THIRD','FIRST'] as const).map(p=><button key={p} aria-pressed={settings.perspective===p} className={'flex-1 p-3 border '+(settings.perspective===p?'border-cyan-300 bg-cyan-950':'border-slate-600')} onClick={()=>onUpdateSettings({...settings,perspective:p})}>{p==='FIRST'?'First person':'Third person'}</button>)}</div>
           <h3 className="font-semibold text-cyan-200">Visual accessibility</h3>
@@ -643,7 +650,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 7.4.1
+            Run It Back - Alpha 7.5
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
