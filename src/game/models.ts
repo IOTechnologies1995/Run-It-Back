@@ -368,18 +368,8 @@ export function createObstacleMesh(kind: ObstacleKind, mats: MaterialLibrary): T
   const overhead = kind === ObstacleKind.OVERHEAD_GATE;
   const height = low ? .85 : overhead ? 1.05 : 2.45;
   const center = low ? .425 : overhead ? 2 : 1.225;
-  const mat = low ? mats.stumbleGlow : mats.hazardLaser;
-  // Open concentric wavefronts preserve the hazard's vertical silhouette.
-  for(let i=0;i<3;i++){
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1,.035,5,32),mat);
-    const scale = 1-i*.24;
-    ring.scale.set(w*.49*scale,height*.49*scale,1);
-    ring.position.set(0,center,i*.08); group.add(ring);
-  }
-  const wave = new THREE.Mesh(new THREE.PlaneGeometry(w,height),mats.rippleWave);
+  const wave = new THREE.Mesh(new THREE.PlaneGeometry(w,height,12,8),low?mats.rippleStumble:mats.rippleWave);
   wave.position.set(0,center,0); group.add(wave);
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(w,.065,.09),mat);
-  edge.position.set(0,overhead?1.46:height,0); group.add(edge);
   return group;
 }
 
@@ -407,6 +397,9 @@ export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THR
     box(6,.4,len,x,-2.6,0,mats.deckMetalTrim);
     box(.24,.22,len,x-side*2.9,-2.3,0,mats.cyanGlow);
     box(.7,18,.8,x,6,0,mats.deckMetalTrim);
+    box(.12,12,.12,x-side*.48,5,-.5,mats.cyanSubtleGlow);
+    box(2.8,.3,1.2,x,10,-6,mats.deckMetalTrim);
+    box(2.8,.08,.12,x,9.8,-6.6,mats.cyanGlow);
     box(.13,16,.14,x-side*.4,6,0,mats.cyanGlow);
     box(5,.5,len,x,7.5,0,mats.sceneryMetal);
     box(.16,.18,len,x-side*2.5,7.2,0,mats.cyanGlow);
@@ -431,6 +424,10 @@ export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THR
       ring.rotation.x=Math.PI/2;ring.position.set(x,y,0);reactor.add(ring);
     }
     box(3,.5,3,x,-1,0,mats.deckMetalTrim,reactor);
+    for(const offset of [-1.9,1.9]){
+      box(.28,13,.28,x+offset,5,0,mats.deckMetalTrim,reactor);
+      box(.09,11,.09,x+offset,5,.2,mats.cyanSubtleGlow,reactor);
+    }
   }
   const fracture=new THREE.Mesh(new THREE.DodecahedronGeometry(.65,0),mats.purpleAnchorCore);
   fracture.name='fracture';fracture.position.set(half+2,4.8,-4);group.add(fracture);
