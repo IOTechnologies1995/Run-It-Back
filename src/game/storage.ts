@@ -13,6 +13,9 @@ export const DEFAULT_SETTINGS: GameSettings = {
   bloomIntensity: .22,
   reducedEffects: true,
   perspective: 'THIRD',
+  motionEnabled: false,
+  motionSensitivity: 1,
+  motionDeadZone: 6,
   storyEveryRun: false,
   soundEnabled: true,
   soundVolume: 0.75,
@@ -33,6 +36,9 @@ export function loadSettings(): GameSettings {
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<GameSettings>;
     return {
+      motionEnabled: parsed.motionEnabled === true,
+      motionSensitivity: typeof parsed.motionSensitivity==='number' && Number.isFinite(parsed.motionSensitivity)?Math.max(.5,Math.min(2,parsed.motionSensitivity)):1,
+      motionDeadZone: typeof parsed.motionDeadZone==='number' && Number.isFinite(parsed.motionDeadZone)?Math.max(3,Math.min(15,parsed.motionDeadZone)):6,
       perspective: parsed.perspective === 'FIRST' ? 'FIRST' : 'THIRD',
       reducedEffects: parsed.reducedEffects !== false,
       bloomIntensity: typeof parsed.bloomIntensity === 'number' && Number.isFinite(parsed.bloomIntensity) ? Math.max(0,Math.min(.55,parsed.bloomIntensity)) : .22,
