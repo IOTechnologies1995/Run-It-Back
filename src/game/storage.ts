@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   motionSensitivity: 1,
   motionDeadZone: 6,
   storyEveryRun: false,
+  musicVolume: .45,
   soundEnabled: true,
   soundVolume: 0.75,
   hapticsEnabled: true,
@@ -48,6 +49,7 @@ export function loadSettings(): GameSettings {
         Object.values(GraphicsQuality).includes(parsed.graphicsQuality)
           ? parsed.graphicsQuality
           : DEFAULT_SETTINGS.graphicsQuality,
+      musicVolume: typeof parsed.musicVolume==='number' && Number.isFinite(parsed.musicVolume) ? Math.max(0,Math.min(1,parsed.musicVolume)) : DEFAULT_SETTINGS.musicVolume,
       soundEnabled:
         typeof parsed.soundEnabled === 'boolean'
           ? parsed.soundEnabled
