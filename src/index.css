@@ -78,3 +78,9 @@ button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
 @keyframes sync-digit { from {opacity:.3;transform:scale(1.12)} to {opacity:1;transform:none} }
 .launch-panel {animation:holo-enter .35s ease-out both;} .launch-digit {animation:sync-digit .3s ease-out both;}
 @media(prefers-reduced-motion:reduce){.launch-panel,.launch-digit{animation:none;}}
+
+.continuum-menu-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#123e65 0%,#061325 38%,#020711 76%)}
+.continuum-reactor{position:absolute;top:30%;left:50%;width:58vw;max-width:340px;aspect-ratio:1;transform:translateX(-50%);border:3px solid #54e5ff;border-radius:50%;box-shadow:0 0 28px #16b9ef,inset 0 0 40px #177bbd;animation:reactor-pulse 4s ease-in-out infinite}
+.continuum-reactor:before,.continuum-reactor:after{content:'';position:absolute;inset:12%;border:2px dashed #9c7bff;border-radius:50%;animation:reactor-spin 18s linear infinite}.continuum-reactor:after{inset:30%;background:radial-gradient(#c6faff,#2379c9 30%,transparent 72%);border:0}
+.continuum-grid{position:absolute;inset:65% -50% -30%;background:linear-gradient(#27cfff33 1px,transparent 1px),linear-gradient(90deg,#27cfff33 1px,transparent 1px);background-size:44px 44px;transform:perspective(200px) rotateX(48deg);transform-origin:top}
+@keyframes reactor-spin{to{transform:rotate(360deg)}}@keyframes reactor-pulse{50%{opacity:.65}}@media(prefers-reduced-motion:reduce){.continuum-reactor,.continuum-reactor:before,.continuum-reactor:after{animation:none}}
