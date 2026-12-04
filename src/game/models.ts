@@ -484,63 +484,31 @@ export function createCollectibleMesh(mats: MaterialLibrary): THREE.Group {
 /**
  * Architectural megastructure rib arch + flanking sci-fi monolith pylons.
  */
-export function createSceneryArch(
-  mats: MaterialLibrary,
-  spanWidth: number
-): THREE.Group {
+export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THREE.Group {
   const group = new THREE.Group();
-  const half = spanWidth * 0.5;
-
-  // Towering flanking vertical monolith columns extending into the abyss below
-  const colGeo = new THREE.BoxGeometry(1.4, 34, 2.2);
-  const leftCol = new THREE.Mesh(colGeo, mats.sceneryMetal);
-  leftCol.position.set(-half, 2, 0);
-  group.add(leftCol);
-
-  const rightCol = new THREE.Mesh(colGeo, mats.sceneryMetal);
-  rightCol.position.set(half, 2, 0);
-  group.add(rightCol);
-
-  // Luminous vertical cyan light strips on inner faces
-  const stripGeo = new THREE.BoxGeometry(0.18, 22, 0.28);
-  const leftStrip = new THREE.Mesh(stripGeo, mats.sceneryAccent);
-  leftStrip.position.set(-half + 0.74, 6, 0);
-  group.add(leftStrip);
-
-  const rightStrip = new THREE.Mesh(stripGeo, mats.sceneryAccent);
-  rightStrip.position.set(half - 0.74, 6, 0);
-  group.add(rightStrip);
-
-  // Overhead ribbed conduit beam
-  const beam = new THREE.Mesh(
-    new THREE.BoxGeometry(spanWidth + 1.4, 1.1, 1.8),
-    mats.sceneryMetal
-  );
-  beam.position.set(0, 15.5, 0);
-  group.add(beam);
-
-  const ceilingStrip = new THREE.Mesh(
-    new THREE.BoxGeometry(spanWidth * 0.7, 0.16, 0.4),
-    mats.sceneryAccent
-  );
-  ceilingStrip.position.set(0, 14.9, 0);
-  group.add(ceilingStrip);
-  // Facility walls, status displays and suspended debris outside the playable lanes.
-  const panelGeo = new THREE.PlaneGeometry(3.8,1.9);
-  const wallGeo = new THREE.BoxGeometry(.45,7,9);
-  const conduitGeo = new THREE.BoxGeometry(.18,.18,8);
-  const debrisGeo = new THREE.DodecahedronGeometry(.55,0);
+  const half = spanWidth * .5;
+  const len = WORLD_CONSTANTS.SEGMENT_LENGTH;
+  const box = (w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    mesh.position.set(x,y,z); group.add(mesh); return mesh;
+  };
+  // Continuous architectural envelope, entirely outside the playable corridor.
+  box(spanWidth+1,.5,len,0,6.5,0,mats.sceneryMetal);
+  box(spanWidth+1,.4,len,0,-2.8,0,mats.sceneryMetal);
   for (const side of [-1,1]) {
-    const wall = new THREE.Mesh(wallGeo,mats.sceneryMetal);
-    wall.position.set(side*(half+.8),3.5,-4); group.add(wall);
-    const panel = new THREE.Mesh(panelGeo,mats.facilityPanel);
+    box(.5,9,len,side*half,2,0,mats.deckMetalTrim);
+    box(.12,.18,len,side*(half-.3),5.7,0,mats.cyanSubtleGlow);
+    box(.65,6.5,.55,side*(half-.35),3,0,mats.sceneryMetal);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(4,2),mats.facilityPanel);
     panel.rotation.y = -side*Math.PI/2;
-    panel.position.set(side*(half+.54),2.9,-3); group.add(panel);
-    const conduit = new THREE.Mesh(conduitGeo,mats.sceneryAccent);
-    conduit.position.set(side*(half+.5),5.6,-4); group.add(conduit);
-    const debris = new THREE.Mesh(debrisGeo,mats.purpleAnchorCore);
-    debris.position.set(side*(half-1.2),8,-4);
-    debris.rotation.set(.7,side*.8,.5); group.add(debris);
+    panel.position.set(side*(half-.27),2.7,3); group.add(panel);
+    box(.65,1.1,3.5,side*(half-.55),.55,-5,mats.sceneryMetal);
+    box(.08,.22,2.8,side*(half-.9),1.05,-5,mats.sceneryAccent);
   }
+  box(spanWidth*.65,.12,.5,0,6.19,0,mats.cyanGlow);
+  // A separate decorative anomaly can be revealed in later sectors.
+  const anomaly = new THREE.Mesh(new THREE.DodecahedronGeometry(.65,0),mats.purpleAnchorCore);
+  anomaly.name='fracture'; anomaly.position.set(half-1.2,4.8,-4);
+  anomaly.rotation.set(.6,.9,.4); group.add(anomaly);
   return group;
 }
