@@ -212,6 +212,25 @@ export class SoundEngine {
     osc2.stop(now + 0.58);
   }
 
+  public playSurge(): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (const [freq, type] of [[85, 'sine'], [220, 'triangle']] as const) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 7, now + 0.72);
+      osc.frequency.exponentialRampToValueAtTime(freq * 2, now + 1.05);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.17 * this.volume, now + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now); osc.stop(now + 1.12);
+    }
+  }
+
   public playStumble(): void {
     const ctx = this.ready();
     if (!ctx) return;
