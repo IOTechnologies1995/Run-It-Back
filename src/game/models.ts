@@ -401,19 +401,19 @@ export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THR
     mesh.position.set(x,y,z); group.add(mesh); return mesh;
   };
   // Continuous architectural envelope, entirely outside the playable corridor.
-  box(spanWidth+1,.5,len,0,10.5,0,mats.sceneryMetal);
-  box(spanWidth+1,.4,len,0,-2.8,0,mats.sceneryMetal);
+  // Open overhead volume: keep the chamber silhouette out of the gameplay view.
+  box(spanWidth+1,.4,len,0,-4.8,0,mats.sceneryMetal);
   for (const side of [-1,1]) {
-    box(.5,13,len,side*half,4,0,mats.deckMetalTrim);
-    box(.12,.18,len,side*(half-.3),5.7,0,mats.cyanSubtleGlow);
-    box(.65,6.5,.55,side*(half-.35),3,0,mats.sceneryMetal);
+    box(.5,13,len,side*(half+1.8),4,0,mats.sceneryMetal);
+    box(.12,.18,len,side*(half+1.5),5.7,0,mats.cyanGlow);
+    box(.65,10,.55,side*(half+1.35),4,0,mats.deckMetalTrim);
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(4,2),mats.facilityPanel);
     panel.rotation.y = -side*Math.PI/2;
-    panel.position.set(side*(half-.27),2.7,3); group.add(panel);
+    panel.position.set(side*(half+1.48),2.7,3); group.add(panel);
     box(.65,1.1,3.5,side*(half-.55),.55,-5,mats.sceneryMetal);
     box(.08,.22,2.8,side*(half-.9),1.05,-5,mats.sceneryAccent);
   }
-  box(spanWidth*.65,.12,.5,0,10.19,0,mats.cyanGlow);
+  box(spanWidth*.65,.12,.5,0,15.19,0,mats.cyanGlow);
   // A separate decorative anomaly can be revealed in later sectors.
   const anomaly = new THREE.Mesh(new THREE.DodecahedronGeometry(.65,0),mats.purpleAnchorCore);
   anomaly.name='fracture'; anomaly.position.set(half-1.2,4.8,-4);
