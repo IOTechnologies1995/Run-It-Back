@@ -66,6 +66,7 @@ export default function App() {
     ...INITIAL_HUD,
     highScore: loadHighScores().bestScore,
   }));
+  const [intro, setIntro] = useState(false);
   const [modal, setModal] = useState<ModalView>('NONE');
 
   // Mount Three.js engine once inside isolated canvas ref container
@@ -92,6 +93,16 @@ export default function App() {
     setModal('NONE');
     engineRef.current?.startNewRun();
   }, []);
+
+  const beginMission = () => {
+    if (localStorage.getItem('rib-recursion-intro') === 'seen') handlePlay();
+    else setIntro(true);
+  };
+  const finishIntro = () => {
+    localStorage.setItem('rib-recursion-intro','seen');
+    setIntro(false);
+    handlePlay();
+  };
 
   const handlePause = useCallback(() => {
     engineRef.current?.pauseGame();
@@ -122,6 +133,7 @@ export default function App() {
   const showInGameHud =
     hud.state === GameState.PLAYING ||
     hud.state === GameState.REWINDING ||
+    hud.state === GameState.SURGING ||
     hud.state === GameState.PAUSED;
 
   return (
@@ -142,14 +154,26 @@ export default function App() {
       )}
 
       {/* Main Menu */}
-      {hud.state === GameState.MENU && modal === 'NONE' && (
+      {hud.state === GameState.MENU && modal === 'NONE' && !intro && (
         <MainMenuOverlay
           highScores={highScores}
-          onPlay={handlePlay}
+          onPlay={beginMission}
           onOpenModal={setModal}
         />
       )}
 
+      {intro && <div className="fixed inset-0 z-50 bg-[#050812] text-cyan-100 flex flex-col justify-center p-8 gap-5">
+        <div className="text-xs tracking-[0.3em] text-cyan-400">CLASSIFIED // PROJECT RECURSION</div>
+        <h1 className="text-3xl font-bold">Containment failure</h1>
+        <div className="font-mono text-sm leading-relaxed space-y-3">
+          <p>Subject 07 remains conscious. Temporal navigation device online.</p>
+          <p>The experiment succeeded. Containment did not. The facility is caught in a reconstructing timeline.</p>
+          <p className="text-rose-400">Duplicate temporal signature detected. Each rewind leaves an Echo. Contact will collapse your timeline.</p>
+          <p>Recover temporal fragments. Tap to anchor and rewind. Collect 75 fragments and double tap to Surge forward.</p>
+          <p className="text-xl font-bold">RUN.</p>
+        </div>
+        <button className="bg-cyan-400 text-slate-950 rounded-xl p-4 font-bold" onClick={finishIntro}>Begin escape</button>
+      </div>}
       {/* Pause Menu */}
       {hud.state === GameState.PAUSED && modal === 'NONE' && (
         <PauseOverlay
