@@ -84,3 +84,5 @@ button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
 .continuum-reactor:before,.continuum-reactor:after{content:'';position:absolute;inset:12%;border:2px dashed #9c7bff;border-radius:50%;animation:reactor-spin 18s linear infinite}.continuum-reactor:after{inset:30%;background:radial-gradient(#c6faff,#2379c9 30%,transparent 72%);border:0}
 .continuum-grid{position:absolute;inset:65% -50% -30%;background:linear-gradient(#27cfff33 1px,transparent 1px),linear-gradient(90deg,#27cfff33 1px,transparent 1px);background-size:44px 44px;transform:perspective(200px) rotateX(48deg);transform-origin:top}
 @keyframes reactor-spin{to{transform:rotate(360deg)}}@keyframes reactor-pulse{50%{opacity:.65}}@media(prefers-reduced-motion:reduce){.continuum-reactor,.continuum-reactor:before,.continuum-reactor:after{animation:none}}
+
+.story-panel{animation:story-reveal 8s ease-out both}@keyframes story-reveal{from{opacity:.65;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.story-panel{animation:none}}
