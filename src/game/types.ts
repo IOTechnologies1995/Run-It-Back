@@ -132,6 +132,7 @@ export interface EchoState {
 export interface GameSettings {
   graphicsQuality: GraphicsQuality;
   bloomIntensity: number;
+  reducedEffects: boolean;
   storyEveryRun: boolean;
   soundEnabled: boolean;
   soundVolume: number; // 0..1
