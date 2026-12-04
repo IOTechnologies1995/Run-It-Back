@@ -31,8 +31,9 @@ export function createRunnerRig(
   const accentMat = isEcho ? mats.echoGlow : mats.runnerAccent;
 
   // 1. Sculpted Armored Torso (Extruded tapered cyber-vest)
-  const torsoGeo = new THREE.BoxGeometry(0.56, 0.66, 0.32);
+  const torsoGeo = new THREE.CylinderGeometry(0.32,0.23,0.66,8);
   const torso = new THREE.Mesh(torsoGeo, primaryMat);
+  torso.scale.z = 0.62;
   torso.position.set(0, 1.18, 0);
   torso.castShadow = !isEcho;
   bodyPivot.add(torso);
@@ -85,11 +86,18 @@ export function createRunnerRig(
   thrusterBar2.position.set(0, 1.12, 0.31);
   bodyPivot.add(thrusterBar2);
 
+  const reactor = new THREE.Mesh(new THREE.TorusGeometry(.13,.025,6,16),accentMat);
+  reactor.position.set(0,1.22,.33); bodyPivot.add(reactor);
+  for (const side of [-1,1]) {
+    const conduit = new THREE.Mesh(new THREE.BoxGeometry(.035,.36,.045),accentMat);
+    conduit.position.set(side*.15,1.22,.32); bodyPivot.add(conduit);
+  }
   // 6. Aerodynamic Helmet + Visor
   const head = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.34, 0.38),
+    new THREE.SphereGeometry(0.21,12,8),
     primaryMat
   );
+  head.scale.set(.86,1,.92);
   head.position.set(0, 1.72, -0.02);
   head.castShadow = !isEcho;
   bodyPivot.add(head);
@@ -106,14 +114,14 @@ export function createRunnerRig(
     const g = new THREE.Group();
     g.position.set(side * 0.38, 1.4, 0);
     const upper = new THREE.Mesh(
-      new THREE.BoxGeometry(0.15, 0.36, 0.16),
+      new THREE.CapsuleGeometry(.085,.19,3,6),
       secondaryMat
     );
     upper.position.set(0, -0.18, 0);
     g.add(upper);
 
     const forearm = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.32, 0.16),
+      new THREE.CapsuleGeometry(.085,.15,3,6),
       primaryMat
     );
     forearm.position.set(0, -0.46, -0.06);
@@ -130,14 +138,14 @@ export function createRunnerRig(
     const g = new THREE.Group();
     g.position.set(side * 0.16, 0.74, 0);
     const thigh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.19, 0.38, 0.22),
+      new THREE.CapsuleGeometry(.105,.17,3,6),
       secondaryMat
     );
     thigh.position.set(0, -0.19, 0);
     g.add(thigh);
 
     const shin = new THREE.Mesh(
-      new THREE.BoxGeometry(0.17, 0.38, 0.22),
+      new THREE.CapsuleGeometry(.095,.19,3,6),
       primaryMat
     );
     shin.position.set(0, -0.54, 0.03);
@@ -246,6 +254,8 @@ export function animateRunnerRig(
   }
 
   if (isEcho && rig.glitchShell && rig.auraRing) {
+    rig.glitchShell.scale.set(.62 + Math.sin(elapsedTime*19)*.08,1,.55);
+    rig.glitchShell.visible = Math.sin(elapsedTime*31) > -.8;
     rig.glitchShell.rotation.y = elapsedTime * 3.2;
     rig.glitchShell.rotation.z = Math.sin(elapsedTime * 9.5) * 0.22;
     // Temporal distortion micro-jitter
@@ -515,6 +525,22 @@ export function createSceneryArch(
   );
   ceilingStrip.position.set(0, 14.9, 0);
   group.add(ceilingStrip);
-
+  // Facility walls, status displays and suspended debris outside the playable lanes.
+  const panelGeo = new THREE.PlaneGeometry(3.8,1.9);
+  const wallGeo = new THREE.BoxGeometry(.45,7,9);
+  const conduitGeo = new THREE.BoxGeometry(.18,.18,8);
+  const debrisGeo = new THREE.DodecahedronGeometry(.55,0);
+  for (const side of [-1,1]) {
+    const wall = new THREE.Mesh(wallGeo,mats.sceneryMetal);
+    wall.position.set(side*(half+.8),3.5,-4); group.add(wall);
+    const panel = new THREE.Mesh(panelGeo,mats.facilityPanel);
+    panel.rotation.y = -side*Math.PI/2;
+    panel.position.set(side*(half+.54),2.9,-3); group.add(panel);
+    const conduit = new THREE.Mesh(conduitGeo,mats.sceneryAccent);
+    conduit.position.set(side*(half+.5),5.6,-4); group.add(conduit);
+    const debris = new THREE.Mesh(debrisGeo,mats.purpleAnchorCore);
+    debris.position.set(side*(half-1.2),8,-4);
+    debris.rotation.set(.7,side*.8,.5); group.add(debris);
+  }
   return group;
 }
