@@ -138,6 +138,7 @@ export interface GameSettings {
   motionSensitivity: number;
   motionDeadZone: number;
   storyEveryRun: boolean;
+  musicVolume: number;
   soundEnabled: boolean;
   soundVolume: number; // 0..1
   hapticsEnabled: boolean;
