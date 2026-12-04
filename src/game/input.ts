@@ -19,6 +19,8 @@ export class InputController {
   private touchStartX = 0;
   private touchStartY = 0;
   private touchActive = false;
+  private touchStartedAt = 0;
+  private touchMaxDistance = 0;
   private swipeConsumed = false;
   private pointerDown = false;
   private pointerStartX = 0;
@@ -46,7 +48,7 @@ export class InputController {
     element.addEventListener('touchend', this.handleTouchEnd, {
       passive: true,
     });
-    element.addEventListener('touchcancel', this.handleTouchEnd, {
+    element.addEventListener('touchcancel', this.handleTouchCancel, {
       passive: true,
     });
     // Also support mouse drag swiping for desktop testing without keyboard
@@ -63,7 +65,7 @@ export class InputController {
       this.targetEl.removeEventListener('touchstart', this.handleTouchStart);
       this.targetEl.removeEventListener('touchmove', this.handleTouchMove);
       this.targetEl.removeEventListener('touchend', this.handleTouchEnd);
-      this.targetEl.removeEventListener('touchcancel', this.handleTouchEnd);
+      this.targetEl.removeEventListener('touchcancel', this.handleTouchCancel);
       this.targetEl.removeEventListener('mousedown', this.handleMouseDown);
       this.targetEl = null;
     }
@@ -115,7 +117,10 @@ export class InputController {
 
   private handleTouchStart = (e: TouchEvent): void => {
     if (this.isHudElement(e.target)) return;
-    if (e.touches.length === 0) return;
+    if (e.touches.length !== 1) { this.handleTouchCancel(); return; }
+    e.preventDefault();
+    this.touchStartedAt = performance.now();
+    this.touchMaxDistance = 0;
     const t = e.touches[0];
     this.touchStartX = t.clientX;
     this.touchStartY = t.clientY;
@@ -124,11 +129,14 @@ export class InputController {
   };
 
   private handleTouchMove = (e: TouchEvent): void => {
-    if (!this.touchActive || this.swipeConsumed || e.touches.length === 0) return;
+    if (!this.touchActive || e.touches.length !== 1) return;
+    e.preventDefault();
+    if (this.swipeConsumed) return;
     e.preventDefault();
     const t = e.touches[0];
     const dx = t.clientX - this.touchStartX;
     const dy = t.clientY - this.touchStartY;
+    this.touchMaxDistance = Math.max(this.touchMaxDistance, Math.hypot(dx, dy));
     const threshold = THRESHOLDS[this.sensitivity];
 
     if (Math.hypot(dx, dy) >= threshold) {
@@ -137,7 +145,19 @@ export class InputController {
     }
   };
 
-  private handleTouchEnd = (): void => {
+  private handleTouchEnd = (e: TouchEvent): void => {
+    const t = e.changedTouches[0];
+    if (this.touchActive && !this.swipeConsumed && t) {
+      const dx = t.clientX - this.touchStartX;
+      const dy = t.clientY - this.touchStartY;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= THRESHOLDS[this.sensitivity]) this.emitDirectional(dx, dy);
+      else if (Math.max(distance, this.touchMaxDistance) <= 10 && performance.now() - this.touchStartedAt <= 300) this.callback(InputAction.ANCHOR);
+    }
+    this.handleTouchCancel();
+  };
+
+  private handleTouchCancel = (): void => {
     this.touchActive = false;
     this.swipeConsumed = false;
   };
