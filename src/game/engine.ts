@@ -85,7 +85,7 @@ export class RunItBackEngine {
 
   // Pooled particle system (zero per-frame allocations)
   private particles: BurstParticle[] = [];
-  private particleGeo: THREE.BoxGeometry;
+  private particleGeo: THREE.SphereGeometry;
   private goldPartMat: THREE.MeshBasicMaterial;
   private purplePartMat: THREE.MeshBasicMaterial;
   private amberPartMat: THREE.MeshBasicMaterial;
@@ -145,7 +145,7 @@ export class RunItBackEngine {
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = .85;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
@@ -171,10 +171,10 @@ export class RunItBackEngine {
     pmrem.dispose();
 
     // Warm/Cool 3-Point Lighting Rig
-    const hemi = new THREE.HemisphereLight('#67e8f9', '#0f172a', 0.72);
+    const hemi = new THREE.HemisphereLight('#67e8f9', '#080d18', 0.32);
     this.scene.add(hemi);
 
-    this.keyLight = new THREE.DirectionalLight('#fff4e6', 1.65);
+    this.keyLight = new THREE.DirectionalLight('#b5d9ff', .65);
     this.keyLight.position.set(12, 24, 14);
     this.keyLight.shadow.mapSize.set(1024, 1024);
     this.keyLight.shadow.camera.near = 2;
@@ -188,7 +188,7 @@ export class RunItBackEngine {
     this.scene.add(this.keyLight);
     this.scene.add(this.keyLight.target);
 
-    const rimLight = new THREE.DirectionalLight('#22d3ee', 0.85);
+    const rimLight = new THREE.DirectionalLight('#22d3ee', .45);
     rimLight.position.set(-14, 10, -24);
     this.scene.add(rimLight);
 
@@ -216,7 +216,7 @@ export class RunItBackEngine {
     this.scene.add(this.anchorARig.root, this.anchorBRig.root);
 
     // Pre-allocated burst particle pool
-    this.particleGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+    this.particleGeo = new THREE.SphereGeometry(.065,6,4);
     this.goldPartMat = new THREE.MeshBasicMaterial({ color: '#fbbf24' });
     this.purplePartMat = new THREE.MeshBasicMaterial({ color: '#c084fc' });
     this.amberPartMat = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
@@ -464,7 +464,7 @@ export class RunItBackEngine {
     this.temporalLight.intensity = 9 * pulse;
     this.camera.fov = this.computeBaseFov(this.container.clientWidth,this.container.clientHeight) + 24*pulse;
     this.camera.updateProjectionMatrix();
-    this.camera.position.set(x,y+4.4,z+8.6-2*pulse);
+    this.camera.position.set(x,y+3.3,z+7.2-2*pulse);
     _camTarget.set(x,y+1.4,z-12);
     this.camera.lookAt(_camTarget);
     this.spawnBurst(x,y+1,z,this.cyanPartMat,3,8);
@@ -891,7 +891,7 @@ export class RunItBackEngine {
     this.camera.fov = baseFov + Math.sin(t * Math.PI) * 18;
     this.camera.updateProjectionMatrix();
 
-    this.camera.position.set(curX, curY + 4.4, curZ + 8.6 + Math.sin(t * Math.PI) * 3.5);
+    this.camera.position.set(curX, curY + 3.3, curZ + 7.2 + Math.sin(t * Math.PI) * 3.5);
     _camTarget.set(curX, curY + 1.4, curZ - 12);
     this.camera.lookAt(_camTarget);
 
@@ -930,8 +930,8 @@ export class RunItBackEngine {
     this.camera.updateProjectionMatrix();
 
     const desiredX = this.physics.x * 0.84 + this.physics.branchCenterX * 0.16;
-    const desiredY = 4.35 + Math.max(0, this.physics.y) * 0.42;
-    const desiredZ = this.physics.z + 8.2;
+    const desiredY = 3.25 + Math.max(0, this.physics.y) * 0.42;
+    const desiredZ = this.physics.z + 6.8;
 
     this.camera.position.x = THREE.MathUtils.damp(this.camera.position.x, desiredX, 10, dt);
     this.camera.position.y = THREE.MathUtils.damp(this.camera.position.y, desiredY, 8, dt);
@@ -945,7 +945,7 @@ export class RunItBackEngine {
 
     _camTarget.set(
       this.physics.x * 0.7 + this.physics.branchCenterX * 0.3,
-      1.55 + Math.max(0, this.physics.y) * 0.25,
+      0.65 + Math.max(0, this.physics.y) * 0.25,
       this.physics.z - 14
     );
     this.camera.lookAt(_camTarget);
