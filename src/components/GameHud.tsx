@@ -53,7 +53,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             }}
           />
           <div className="absolute inset-x-0 top-1/4 flex justify-center">
-            <div className="px-4 py-2 rounded-lg bg-[#140a2a]/92 border border-purple-400/50 text-purple-200 font-display text-sm tracking-wider">
+            <div className="px-4 py-2 rounded-none bg-[#140a2a]/92 border border-purple-400/50 text-purple-200 font-display text-sm tracking-wider">
               Temporal Jump Active
             </div>
           </div>
@@ -63,10 +63,10 @@ export const GameHud: React.FC<GameHudProps> = ({
       {/* Top Compact Bar: Score, Distance, High Score & Pause */}
       <div className="safe-pt px-4 w-full max-w-2xl mx-auto">
         <div className="flex items-start justify-between gap-3">
-          <div className="bg-[#080d1a]/88 border border-cyan-500/20 rounded-xl px-3.5 py-2 flex items-center gap-4">
+          <div className="bg-[#06151d]/85 border border-cyan-500/20 rounded-none px-3.5 py-2 flex items-center gap-4">
             <div>
               <div className="text-[11px] text-slate-400 leading-none mb-1">
-                Score
+                SCORE
               </div>
               <div className="font-mono-tabular text-xl font-bold text-amber-400 leading-none">
                 {hud.score.toLocaleString()}
@@ -77,7 +77,7 @@ export const GameHud: React.FC<GameHudProps> = ({
 
             <div>
               <div className="text-[11px] text-slate-400 leading-none mb-1">
-                Distance
+                DISTANCE
               </div>
               <div className="font-mono-tabular text-base font-semibold text-cyan-300 leading-none">
                 {hud.distance}m
@@ -101,7 +101,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             data-hud-control="true"
             onClick={onPause}
             aria-label="Pause game"
-            className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-xl bg-[#080d1a]/88 border border-slate-700/80 text-slate-100 hover:border-cyan-400/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
+            className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-none bg-[#06151d]/85 border border-cyan-500/40 text-slate-100 hover:border-cyan-400/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
           >
             <Pause className="w-5 h-5" />
           </button>
@@ -115,7 +115,7 @@ export const GameHud: React.FC<GameHudProps> = ({
 
           {hud.echo.active && (
             <div
-              className={`rounded-xl px-3 py-2 border flex items-center justify-between gap-3 ${
+              className={`rounded-none px-3 py-2 border flex items-center justify-between gap-3 ${
                 hud.echo.threatLevel > 0.55
                   ? 'bg-[#2a0912]/92 border-rose-500/70 text-rose-100'
                   : 'bg-[#1a0a14]/88 border-rose-500/35 text-rose-200'
@@ -128,7 +128,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   {branchNote}
                 </span>
               </div>
-              <div className="w-20 h-1.5 rounded-full bg-rose-950 overflow-hidden shrink-0">
+              <div className="w-20 h-1.5 rounded-none bg-rose-950 overflow-hidden shrink-0">
                 <div
                   className="h-full bg-rose-500 transition-transform duration-100 origin-left"
                   style={{
@@ -141,14 +141,14 @@ export const GameHud: React.FC<GameHudProps> = ({
 
           {/* Contextual Gameplay Alerts (Fork ahead / Stumble warning) */}
           {hud.approachingFork && (
-            <div className="self-center px-3.5 py-1.5 rounded-lg bg-[#081b29]/90 border border-cyan-400/45 text-cyan-200 text-xs font-medium flex items-center gap-2">
+            <div className="self-center px-3.5 py-1.5 rounded-none bg-[#081b29]/90 border border-cyan-400/45 text-cyan-200 text-xs font-medium flex items-center gap-2">
               <GitFork className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
               <span>Fork Ahead — Swipe Left or Right</span>
             </div>
           )}
 
           {hud.isStumbling && (
-            <div className="self-center px-3.5 py-1.5 rounded-lg bg-[#2a1806]/92 border border-amber-500/60 text-amber-200 text-xs font-semibold">
+            <div className="self-center px-3.5 py-1.5 rounded-none bg-[#2a1806]/92 border border-amber-500/60 text-amber-200 text-xs font-semibold">
               Stumbled — Speed Reduced
             </div>
           )}
@@ -161,21 +161,21 @@ export const GameHud: React.FC<GameHudProps> = ({
       {hud.surgeFlash > 0 && <div className="fixed inset-0 pointer-events-none border-8 border-cyan-300/50" style={{opacity: hud.surgeFlash / 1.5}} />}
       {/* Bottom Ergonomic Thumb-Zone Temporal Control Bar */}
       <div className="safe-pb px-4 w-full max-w-2xl mx-auto">
-        <div className="mb-2 rounded-xl bg-[#080d1a]/90 border border-cyan-500/40 p-2">
-          <div className="flex justify-between text-xs text-cyan-200"><span>{hud.surgeEnergy >= WORLD_CONSTANTS.SURGE_COST ? 'SURGE READY · Double tap' : 'Temporal fragments'}</span><span>{hud.surgeEnergy}/{WORLD_CONSTANTS.SURGE_COST}</span></div>
+        <div className="mb-2 rounded-none bg-[#06151d]/85 border border-cyan-500/40 p-2">
+          <div className="flex justify-between text-xs text-cyan-200"><span>{hud.surgeEnergy >= WORLD_CONSTANTS.SURGE_COST ? 'SURGE READY · Double tap' : 'TEMPORAL ENERGY'}</span><span>{hud.surgeEnergy}/{WORLD_CONSTANTS.SURGE_COST}</span></div>
           <div className="mt-1 h-2 bg-slate-800 rounded overflow-hidden"><div className="h-full bg-cyan-400" style={{width: (100 * hud.surgeEnergy / WORLD_CONSTANTS.SURGE_COST) + '%'}} /></div>
         </div>
         <div className="flex items-end justify-between gap-3">
           {/* Anchor Status Indicators (Unboxed typography inside compact status panel) */}
-          <div className="bg-[#080d1a]/88 border border-purple-500/25 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 min-w-[144px]">
+          <div className="bg-[#06151d]/85 border border-purple-500/25 rounded-none px-3.5 py-2.5 flex flex-col gap-1 min-w-[144px]">
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="text-purple-300 font-semibold">Point A</span>
+              <span className="text-purple-300 font-semibold">ANCHOR A</span>
               <span className="font-mono-tabular text-slate-200">
                 {hud.anchorA ? `${hud.anchorA.distance}m` : 'Not set'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="text-purple-400/90 font-semibold">Point B</span>
+              <span className="text-purple-400/90 font-semibold">ANCHOR B</span>
               <span className="font-mono-tabular text-slate-300">
                 {hud.anchorB
                   ? `${hud.anchorB.distance}m`
@@ -188,7 +188,7 @@ export const GameHud: React.FC<GameHudProps> = ({
 
           {/* Passive temporal gesture hint */}
           <div role="status"
-            className={`pointer-events-none relative overflow-hidden min-h-[56px] px-5 py-3 rounded-2xl border font-semibold text-sm flex items-center gap-2.5 transition-transform active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`pointer-events-none relative overflow-hidden min-h-[56px] px-5 py-3 rounded-none border font-semibold text-sm flex items-center gap-2.5 transition-transform active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
               canAnchor
                 ? 'bg-[#2a104f]/95 border-purple-400/75 text-purple-50 hover:bg-[#361566] shadow-lg shadow-purple-950/60'
                 : 'bg-[#120d21]/85 border-slate-700/70 text-slate-400 cursor-not-allowed'
