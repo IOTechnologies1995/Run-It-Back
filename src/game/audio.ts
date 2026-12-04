@@ -4,6 +4,16 @@ const durations:Record<Cue,number>={swipe:.23,jump:.38,slide:.48,coin:.55,anchor
 export class SoundEngine {
  private ctx:AudioContext|null=null;
  private master:GainNode|null=null;
+ private output:GainNode|null=null;
+ private ambienceBus:GainNode|null=null;
+ private echoBus:GainNode|null=null;
+ private masterVolume=1;
+ private ambienceVolume=1;
+ private echoVolume=1;
+ public configureMixer(master:number,ambience:number,echo:number):void{
+  this.masterVolume=master;this.ambienceVolume=ambience;this.echoVolume=echo;
+  if(this.ctx){const t=this.ctx.currentTime;this.output?.gain.setTargetAtTime(master,t,.05);this.ambienceBus?.gain.setTargetAtTime(this.enabled?ambience:0,t,.05);this.echoBus?.gain.setTargetAtTime(this.enabled?echo*.42:0,t,.05);}
+ }
  private musicVolume=.45;
  private musicBus:GainNode|null=null;
  private musicLayers:{source:AudioBufferSourceNode,gain:GainNode}[]=[];
@@ -56,6 +66,7 @@ export class SoundEngine {
  public configure(enabled:boolean,volume:number):void{
   this.enabled=enabled;this.volume=Math.max(0,Math.min(1,volume));
   if(this.master&&this.ctx)this.master.gain.setTargetAtTime(enabled?this.volume*.42:0,this.ctx.currentTime,.025);
+  this.configureMixer(this.masterVolume,this.ambienceVolume,this.echoVolume);
   if(!enabled)this.stopAmbience();
  }
  public unlock():void{
@@ -66,7 +77,11 @@ export class SoundEngine {
     if(!C)return;
     this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=this.enabled?this.volume*.42:0;
     const limiter=this.ctx.createDynamicsCompressor();limiter.threshold.value=-9;limiter.ratio.value=4;limiter.knee.value=6;
-    this.master.connect(limiter).connect(this.ctx.destination);
+    this.output=this.ctx.createGain();this.output.gain.value=this.masterVolume;
+    limiter.connect(this.output).connect(this.ctx.destination);
+    this.master.connect(limiter);
+    this.ambienceBus=this.ctx.createGain();this.ambienceBus.gain.value=this.enabled?this.ambienceVolume:0;this.ambienceBus.connect(limiter);
+    this.echoBus=this.ctx.createGain();this.echoBus.gain.value=this.enabled?this.echoVolume*.42:0;this.echoBus.connect(limiter);
     this.musicBus=this.ctx.createGain();this.musicBus.gain.value=this.musicVolume*.95;this.musicBus.connect(limiter);
     for(const key of Object.keys(durations) as Cue[])this.buffers.set(key,this.render(key));
    }
@@ -102,16 +117,16 @@ export class SoundEngine {
   return b;
  }
  private play(key:Cue,level=1,delay=0):void{
-  const c=this.ctx,b=this.buffers.get(key);if(!this.enabled||!c||!b||!this.master||c.state!=='running'||this.volume<=.001)return;
+  const c=this.ctx,b=this.buffers.get(key);if(!this.enabled||!c||!b||!this.master||c.state!=='running'||(key==='heart'?this.echoVolume:this.volume)<=.001)return;
   if(this.voices.size>=20)return;
-  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=level*(key==='heart'?1.25:key==='coin'||key==='swipe'?.65:1);s.connect(g).connect(this.master);this.voices.add(s);
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=level*(key==='heart'?1.25:key==='coin'||key==='swipe'?.65:1);s.connect(g).connect(key==='heart'?(this.echoBus??this.master):this.master);this.voices.add(s);
   s.onended=()=>{this.voices.delete(s);s.disconnect();g.disconnect();};s.start(c.currentTime+delay);
  }
  public setAmbience(sector:number):void{
   if(!this.enabled||!this.ctx||!this.master||this.ctx.state!=='running')return;
   if(this.sector===sector&&this.ambient)return;
   this.stopAmbience();const c=this.ctx,b=this.buffers.get(('ambient'+sector) as Cue);if(!b)return;
-  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;g.gain.value=0;g.gain.linearRampToValueAtTime(.12,c.currentTime+.5);s.connect(g).connect(this.master);s.start();this.ambient=s;this.ambientGain=g;this.sector=sector;
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;g.gain.value=0;g.gain.linearRampToValueAtTime(.09,c.currentTime+.5);s.connect(g).connect(this.ambienceBus??this.master);s.start();this.ambient=s;this.ambientGain=g;this.sector=sector;
  }
  public stopAmbience():void{
   if(this.ambient&&this.ctx&&this.ambientGain){const s=this.ambient,g=this.ambientGain,t=this.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08);s.onended=()=>{s.disconnect();g.disconnect();};try{s.stop(t+.35);}catch{}}
