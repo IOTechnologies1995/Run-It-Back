@@ -13,6 +13,40 @@ const THRESHOLDS: Record<SwipeSensitivity, number> = {
  * Ignores touch events originating from interactive HUD controls (`data-hud-control`).
  */
 export class InputController {
+  private motionEnabled=false;
+  private motionSensitivity=1;
+  private motionDeadZone=6;
+  private neutral: number|null=null;
+  private filtered=0;
+  private lastSensor=0;
+  private motionZone=0;
+  private motionCooldown=0;
+  private handleOrientation=(e:DeviceOrientationEvent):void=>{
+    if(!this.motionEnabled || e.gamma===null || !Number.isFinite(e.gamma))return;
+    const angle=e.gamma;
+    const now=performance.now();
+    if(this.neutral===null || now-this.lastSensor>1000){this.neutral=angle;this.filtered=0;this.motionZone=0;}
+    this.lastSensor=now;
+    this.filtered+=.18*((angle-this.neutral)-this.filtered);
+  };
+  public configureMotion(enabled:boolean,sensitivity:number,deadZone:number):void{
+    if(enabled!==this.motionEnabled)this.calibrateMotion();
+    this.motionEnabled=enabled;this.motionSensitivity=sensitivity;this.motionDeadZone=deadZone;
+  }
+  public calibrateMotion():void{this.neutral=null;this.filtered=0;this.motionZone=0;this.motionCooldown=0;this.lastSensor=0;}
+  public stepMotion(dt:number,lane:number):void{
+    if(!this.motionEnabled || this.neutral===null || performance.now()-this.lastSensor>500 || document.hidden)return;
+    this.motionCooldown=Math.max(0,this.motionCooldown-dt);
+    const threshold=this.motionDeadZone+8/this.motionSensitivity;
+    const a=this.filtered;
+    if(Math.abs(a)<=this.motionDeadZone)this.motionZone=0;
+    else if(a>=threshold)this.motionZone=1;
+    else if(a<=-threshold)this.motionZone=-1;
+    if(this.motionCooldown===0 && lane!==this.motionZone && (Math.abs(a)>=threshold || Math.abs(a)<=this.motionDeadZone)){
+      this.callback(lane>this.motionZone?InputAction.LEFT:InputAction.RIGHT);
+      this.motionCooldown=.24;
+    }
+  }
   private tapTimer: ReturnType<typeof setTimeout> | null = null;
   public cancelPendingTap(): void {
     if (this.tapTimer !== null) clearTimeout(this.tapTimer);
@@ -54,6 +88,7 @@ export class InputController {
   public attach(element: HTMLElement): void {
     this.detach();
     this.targetEl = element;
+    window.addEventListener('deviceorientation',this.handleOrientation);
     window.addEventListener('keydown', this.handleKeyDown, { passive: false });
     element.addEventListener('touchstart', this.handleTouchStart, {
       passive: false,
@@ -75,6 +110,8 @@ export class InputController {
 
   public detach(): void {
     this.cancelPendingTap();
+    window.removeEventListener('deviceorientation',this.handleOrientation);
+    this.calibrateMotion();
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('mousemove', this.handleMouseMove);
     window.removeEventListener('mouseup', this.handleMouseUp);
