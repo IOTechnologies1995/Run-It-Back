@@ -283,6 +283,7 @@ export class RunItBackEngine {
   public applySettings(next: GameSettings): void {
     this.settings = { ...next };
     this.audio.configure(next.soundEnabled, next.soundVolume);
+    this.audio.configureMusic(next.musicVolume);
     this.input.setSensitivity(next.swipeSensitivity);
     this.input.configureMotion(next.motionEnabled,next.motionSensitivity,next.motionDeadZone);
     this.worldPool.setQuality(next.graphicsQuality);
@@ -376,6 +377,7 @@ export class RunItBackEngine {
 
   public returnToMenu(): void {
     this.audio.stopAmbience();
+    this.audio.setMusic(0,0);
     this.input.cancelPendingTap();
     this.state = GameState.MENU;
     this.menuCruiseZ = this.physics.z;
@@ -454,6 +456,7 @@ export class RunItBackEngine {
   }
 
   private stepSurging(dt: number): void {
+    this.audio.setMusic(1,1);
     if (!this.surgeFrom || !this.surgeTo) { this.state = GameState.PLAYING; return; }
     this.surgeElapsed += dt;
     const t = Math.min(1, this.surgeElapsed / 1.05);
@@ -559,6 +562,7 @@ export class RunItBackEngine {
     this.cameraShake = 0.55;
 
     const isParadox = cause === DeathCause.TEMPORAL_PARADOX;
+    this.audio.setMusic(0,0);
     this.audio.playGameOver(isParadox);
     triggerHaptic(this.settings.hapticsEnabled, isParadox ? [60, 40, 90] : [80, 40, 60]);
     this.spawnBurst(
@@ -770,6 +774,7 @@ export class RunItBackEngine {
       this.echoWarningCooldown=2.4-warningThreat*1.7;
     }
     if(warningThreat===0)this.echoWarningCooldown=0;
+    this.audio.setMusic(.8,warningEcho.active&&warningEcho.sameBranch?Math.max(0,1-warningDistance/24):0);
     this.surgeFlash = Math.max(0, this.surgeFlash - dt);
     const events = this.physics.step(dt, this.world);
 
@@ -899,6 +904,7 @@ export class RunItBackEngine {
   }
 
   private stepRewinding(dt: number): void {
+    this.audio.setMusic(.15,.8);
     if (!this.rewindFrom || !this.rewindTo) {
       this.state = GameState.PLAYING;
       return;
