@@ -8,6 +8,17 @@ function loadSubject(): Promise<THREE.Group> {
 import { MaterialLibrary } from './materials';
 import { ObstacleKind, WORLD_CONSTANTS } from './types';
 
+interface SubjectMotion {
+  mixer: THREE.AnimationMixer;
+  actions: Map<string, THREE.AnimationAction>;
+  current?: THREE.AnimationAction;
+  lastTime?: number;
+}
+const subjectMotion = new WeakMap<THREE.Group, SubjectMotion>();
+let motionAsset: Promise<THREE.AnimationClip[]> | undefined;
+function loadMotion() {
+  return motionAsset ??= new GLTFLoader().loadAsync('./subject07/animations.glb').then(g => g.animations);
+}
 export interface RunnerRig {
   root: THREE.Group;
   bodyPivot: THREE.Group;
@@ -202,7 +213,7 @@ export function createRunnerRig(
   }
 
   if (!isEcho) {
-    void loadSubject().then(source => {
+    void Promise.all([loadSubject(), loadMotion()]).then(([source, clips]) => {
       const model = clone(source);
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3());
@@ -241,7 +252,21 @@ export function createRunnerRig(
         suit.customProgramCacheKey = () => 'subject07-suit-v1';
         obj.material = suit;
       });
-      // Foundation preview only; animation integration follows in a separate build.
+      const mixer = new THREE.AnimationMixer(model);
+      const actions = new Map<string, THREE.AnimationAction>();
+      const bones = new Set<string>();
+      model.traverse(o => { if (o instanceof THREE.Bone) bones.add(o.name); });
+      for (const clip of clips) {
+        const tracks = clip.tracks.filter(t => {
+          const binding = THREE.PropertyBinding.parseTrackName(t.name);
+          return binding.propertyName === 'quaternion' && bones.has(binding.nodeName ?? '');
+        });
+        if (tracks.length) actions.set(clip.name.toLowerCase(), mixer.clipAction(new THREE.AnimationClip(clip.name, clip.duration, tracks)));
+      }
+      const run = [...actions.entries()].find(([name]) => /sprint|jog.*fwd|run.*fwd/.test(name))?.[1];
+      if (!run) throw new Error('No compatible locomotion clip');
+      run.play();
+      subjectMotion.set(bodyPivot, {mixer, actions, current:run});
       for (const child of bodyPivot.children) child.visible = false;
       bodyPivot.add(model);
     }).catch(error => console.warn('Subject 07 unavailable; retaining fallback runner', error));
@@ -270,7 +295,22 @@ export function animateRunnerRig(
   isEcho: boolean,
   elapsedTime: number
 ): void {
-  if (isSliding) {
+  const motion = subjectMotion.get(rig.bodyPivot);
+  if (motion) {
+    const find = (pattern: RegExp) => [...motion.actions.entries()].find(([name]) => pattern.test(name))?.[1];
+    const run = find(/sprint|jog.*fwd|run.*fwd/);
+    const next = (isSliding ? find(/slide|crouch.*fwd/) : !isGrounded ? find(/jump.*loop|jump.*start/) : stumbleTimer > 0 ? find(/hit.*chest|stumble/) : run) ?? run;
+    if (next && next !== motion.current) {
+      next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).fadeIn(.12).play();
+      motion.current?.fadeOut(.12);
+      motion.current = next;
+    }
+    const dt = motion.lastTime === undefined ? 0 : Math.max(0, Math.min(.05, elapsedTime-motion.lastTime));
+    motion.lastTime = elapsedTime;
+    motion.mixer.update(dt);
+    rig.bodyPivot.position.y = 0;
+    rig.bodyPivot.rotation.set(0,0,0);
+  } else if (isSliding) {
     rig.bodyPivot.position.y = -0.35;
     rig.bodyPivot.rotation.x = 1.05;
     rig.bodyPivot.rotation.z = 0;
