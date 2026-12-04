@@ -46,7 +46,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 8.1.2
+          Run It Back - Alpha 8.1.3
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -444,12 +444,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <div className="flex flex-col gap-2">
+            {(['masterVolume','ambienceVolume','echoVolume'] as const).map((key,i)=><div key={key} className="flex flex-col gap-2"><label htmlFor={key}>{['Master volume','Environmental ambience','Echo warning'][i]}: {Math.round(settings[key]*100)}%</label><input className="accent-cyan-400" id={key} type="range" min={0} max={100} value={Math.round(settings[key]*100)} onChange={e=>onUpdateSettings({...settings,[key]:Number(e.target.value)/100})}/></div>)}
+            <button className="text-xs text-cyan-300 border border-cyan-800 p-2" onClick={()=>onUpdateSettings({...settings,masterVolume:1,ambienceVolume:1,echoVolume:1,musicVolume:.45,soundVolume:.75,soundEnabled:true})}>Restore audio defaults</button>
             <label htmlFor="music-volume">Music volume: {Math.round(settings.musicVolume*100)}%</label>
             <input id="music-volume" type="range" min={0} max={100} value={Math.round(settings.musicVolume*100)} onChange={e=>onUpdateSettings({...settings,musicVolume:Number(e.target.value)/100})}/>
           </div>
           {settings.soundEnabled && (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-slate-400 w-14">Volume</span>
+              <span className="text-xs text-slate-400 w-14">Effects</span>
               <input
                 type="range"
                 min={0}
@@ -654,7 +656,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 8.1.2
+            Run It Back - Alpha 8.1.3
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
