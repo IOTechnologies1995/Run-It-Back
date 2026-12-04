@@ -181,7 +181,8 @@ export default function App() {
       {launch !== null && <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#041a30]/80" role="status">
         <div className="holo-pane p-8 w-[85%] text-center launch-panel">
           <p className="text-xs tracking-widest text-cyan-300">PROJECT RECURSION // 07</p>
-          <h2 className="font-display text-xl mt-5">TEMPORAL SYNC</h2>
+          <img src="/recursion-icon.jpg" alt="" className="w-16 h-16 mx-auto mt-3 object-contain"/>
+          <h2 className="font-display text-xl mt-3">TEMPORAL SYNC</h2>
           <div key={launch} className="launch-digit font-mono text-7xl text-cyan-100 my-6">0{launch}</div>
           <div className="h-1 bg-cyan-950"><div className="h-full bg-cyan-300 transition-all" style={{width: ((4-launch)/3*100)+'%'}}/></div>
           <p className="text-xs text-cyan-200 mt-4">ESTABLISHING TIMELINE</p>
