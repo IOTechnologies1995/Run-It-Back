@@ -34,7 +34,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
   const ctx = canvas.getContext('2d')!;
 
   // Dark metallic brushed base
-  ctx.fillStyle = '#0e1524';
+  ctx.fillStyle = '#35404a';
   ctx.fillRect(0, 0, 512, 512);
 
   // Brushed directional grain
@@ -59,7 +59,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
   }
 
   // Luminous cyan outer edge strips
-  ctx.fillStyle = '#06b6d4';
+  ctx.fillStyle = '#53737b';
   ctx.fillRect(8, 0, 10, 512);
   ctx.fillRect(494, 0, 10, 512);
 
@@ -204,7 +204,7 @@ export function createMaterialLibrary(
   const deckMain = new THREE.MeshStandardMaterial({
     map: deckTex,
     metalness: 0.72,
-    roughness: 0.34,
+    roughness: 0.65,
   });
 
   const deckFork = new THREE.MeshStandardMaterial({
@@ -216,7 +216,7 @@ export function createMaterialLibrary(
   });
 
   const deckMetalTrim = new THREE.MeshStandardMaterial({
-    color: '#1b263b',
+    color: '#46525b',
     metalness: 0.86,
     roughness: 0.28,
   });
@@ -347,7 +347,7 @@ export function createMaterialLibrary(
   });
 
   const sceneryMetal = new THREE.MeshStandardMaterial({
-    color: '#0c1322',
+    color: '#29343d',
     metalness: 0.82,
     roughness: 0.38,
   });
