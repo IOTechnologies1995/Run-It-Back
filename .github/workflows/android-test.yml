@@ -1,7 +1,7 @@
 name: Android Alpha Test
 on:
   push:
-    branches: [alpha-7-4-perspective]
+    branches: [alpha-7-4-1-dread]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
           printf '%s\n' '{"appId":"com.iotechtronics.runitback","appName":"Run It Back","webDir":"dist"}' > capacitor.config.json
           npx cap add android
           npx cap sync android
-          sed -i 's/versionCode 1/versionCode 16/; s/versionName "1.0"/versionName "0.7.4"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 17/; s/versionName "1.0"/versionName "0.7.4.1"/' android/app/build.gradle
           sed -i 's/android:exported="true"/android:exported="true" android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
           cat > android/app/src/main/java/com/iotechtronics/runitback/MainActivity.java <<'JAVA'
           package com.iotechtronics.runitback;
@@ -59,6 +59,6 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Run-It-Back-Alpha-7-4-APK
+          name: Run-It-Back-Alpha-7-4-1-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
