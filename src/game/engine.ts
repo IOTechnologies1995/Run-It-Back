@@ -667,7 +667,20 @@ export class RunItBackEngine {
       this.updateCameraGameOver(dt);
     }
 
+    const firstPerson = this.settings.perspective === 'FIRST' &&
+      (this.state === GameState.PLAYING || this.state === GameState.SURGING || this.state === GameState.REWINDING || this.state === GameState.PAUSED);
+    if (firstPerson) {
+      const pos = this.playerRig.root.position;
+      const eye = this.physics.isSliding ? .75 : 1.65;
+      this.camera.position.set(pos.x, pos.y + eye, pos.z - .18);
+      this.camera.lookAt(pos.x, pos.y + eye - .12, pos.z - 20);
+      this.camera.fov = this.computeBaseFov(this.container.clientWidth,this.container.clientHeight);
+      this.camera.updateProjectionMatrix();
+    }
+    const playerVisible = this.playerRig.root.visible;
+    if (firstPerson) this.playerRig.root.visible = false;
     this.renderer.render(this.scene, this.camera);
+    this.playerRig.root.visible = playerVisible;
     this.scheduleNextFrame();
   };
 
@@ -954,7 +967,7 @@ export class RunItBackEngine {
     // Subtle dynamic banking into lane shifts
     const targetRoll = (this.camera.position.x - this.physics.x) * 0.032;
     this.cameraRoll = THREE.MathUtils.damp(this.cameraRoll, targetRoll, 9, dt);
-    this.camera.rotation.z += this.cameraRoll;
+    if (!this.settings.reducedEffects) this.camera.rotation.z += this.cameraRoll;
 
     // Move shadow-casting directional key light with player for crisp shadows everywhere
     this.keyLight.position.set(this.physics.x + 12, 24, this.physics.z + 10);
