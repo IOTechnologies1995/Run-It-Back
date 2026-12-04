@@ -753,7 +753,7 @@ export class RunItBackEngine {
 
   private echoWarningCooldown = 0;
   private stepPlaying(dt: number): void {
-    this.audio.setAmbience(Math.floor(this.world.getSegmentIndexAtZ(this.physics.z)/12)%3);
+    this.audio.setAmbience(Math.floor(this.world.getSegmentIndexAtZ(this.physics.z)/8)%3);
     this.physics.setAnalogTarget(this.input.motionTarget());
     const warningEcho=this.temporal.echo;
     const warningDistance=Math.abs(warningEcho.distanceDelta);
