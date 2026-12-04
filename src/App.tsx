@@ -162,6 +162,7 @@ export default function App() {
         <GameHud
           hud={hud}
           reducedEffects={settings.reducedEffects}
+          firstPerson={settings.perspective === 'FIRST'}
           onPause={handlePause}
         />
       )}
