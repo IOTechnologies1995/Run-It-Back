@@ -101,7 +101,12 @@ export class RunItBackEngine {
   private maxDistanceReached = 0;
   private coinsCollected = 0;
   private surgeEnergy = 0;
+  private lastEnergyMilestone = 0;
   private surgeFlash = 0;
+  private surgeFrom: PlayerSnapshot | null = null;
+  private surgeTo: PlayerSnapshot | null = null;
+  private surgeElapsed = 0;
+  private cyanPartMat = new THREE.MeshBasicMaterial({color: '#67e8f9'});
 
   // Rewind interpolation state
   private rewindElapsed = 0;
@@ -311,7 +316,11 @@ export class RunItBackEngine {
     this.maxDistanceReached = 0;
     this.coinsCollected = 0;
     this.surgeEnergy = 0;
+    this.lastEnergyMilestone = 0;
     this.surgeFlash = 0;
+    this.surgeFrom = this.surgeTo = null;
+    this.surgeElapsed = 0;
+    this.temporalLight.color.set('#a855f7');
     this.input.cancelPendingTap();
     this.deathCause = DeathCause.NONE;
     this.isNewHighScore = false;
@@ -422,19 +431,61 @@ export class RunItBackEngine {
         const z = seg.zStart - 1;
         if (z > snap.z - WORLD_CONSTANTS.SURGE_DISTANCE) continue;
         this.surgeEnergy = 0;
-        this.surgeFlash = 1.5;
-        this.physics.restoreSnapshot({...snap, z, x: lane * WORLD_CONSTANTS.LANE_WIDTH,
+    this.lastEnergyMilestone = 0;
+        this.surgeFlash = 0;
+        this.surgeFrom = snap;
+        this.surgeTo = {...snap, z, x: lane * WORLD_CONSTANTS.LANE_WIDTH,
           lane, branchKey: 'MAIN', branchCenterX: 0, y: 0, vy: 0,
-          isGrounded: true, isSliding: false, slideTimer: 0, stumbleTimer: 0, speed: snap.baseSpeed});
-        this.maxDistanceReached = Math.max(this.maxDistanceReached, -z);
-        this.temporal.onSurge(snap, this.physics.captureSnapshot());
-        this.worldPool.syncWindow(z, this.world, this.elapsedTime);
-        this.playerRig.root.position.set(this.physics.x, 0, z);
-        this.audio.playTemporalRewind();
+          isGrounded: true, isSliding: false, slideTimer: 0, stumbleTimer: 0, speed: snap.baseSpeed};
+        this.surgeElapsed = 0;
+        this.state = GameState.SURGING;
+        this.audio.playSurge();
         triggerHaptic(this.settings.hapticsEnabled, [25, 25, 45]);
         this.emitHud();
         return;
       }
+    }
+  }
+
+  private stepSurging(dt: number): void {
+    if (!this.surgeFrom || !this.surgeTo) { this.state = GameState.PLAYING; return; }
+    this.surgeElapsed += dt;
+    const t = Math.min(1, this.surgeElapsed / 1.05);
+    const p = Math.max(0, Math.min(1, (t - 0.18) / 0.65));
+    const ease = p * p * (3 - 2 * p);
+    const x = THREE.MathUtils.lerp(this.surgeFrom.x, this.surgeTo.x, ease);
+    const z = THREE.MathUtils.lerp(this.surgeFrom.z, this.surgeTo.z, ease);
+    const y = THREE.MathUtils.lerp(this.surgeFrom.y, 0, ease) + Math.sin(Math.PI * t) * 0.8;
+    const pulse = Math.sin(Math.PI * t);
+    this.playerRig.root.position.set(x,y,z);
+    this.worldPool.syncWindow(z,this.world,this.elapsedTime);
+    this.temporalLight.color.set('#22d3ee');
+    this.temporalLight.position.set(x,y+2,z);
+    this.temporalLight.intensity = 9 * pulse;
+    this.camera.fov = this.computeBaseFov(this.container.clientWidth,this.container.clientHeight) + 24*pulse;
+    this.camera.updateProjectionMatrix();
+    this.camera.position.set(x,y+4.4,z+8.6-2*pulse);
+    _camTarget.set(x,y+1.4,z-12);
+    this.camera.lookAt(_camTarget);
+    this.spawnBurst(x,y+1,z,this.cyanPartMat,3,8);
+    this.updateParticles(dt);
+    this.surgeFlash = pulse;
+    this.emitHud();
+    if (t >= 1) {
+        const snap = this.surgeFrom;
+        this.physics.restoreSnapshot(this.surgeTo);
+        const z = this.physics.z;
+        this.maxDistanceReached = Math.max(this.maxDistanceReached, -z);
+        this.temporal.onSurge(snap, this.physics.captureSnapshot());
+        this.worldPool.syncWindow(z, this.world, this.elapsedTime);
+        this.playerRig.root.position.set(this.physics.x, 0, z);
+        this.surgeFrom = this.surgeTo = null;
+        this.surgeFlash = 1.5;
+        this.temporalLight.color.set('#a855f7');
+        this.temporalLight.intensity = 0;
+        this.state = GameState.PLAYING;
+        this.spawnBurst(this.physics.x,1,z,this.cyanPartMat,24,8);
+        this.emitHud();
     }
   }
 
@@ -605,6 +656,8 @@ export class RunItBackEngine {
       this.stepMenuShowcase(dt);
     } else if (this.state === GameState.PLAYING) {
       this.stepPlaying(dt);
+    } else if (this.state === GameState.SURGING) {
+      this.stepSurging(dt);
     } else if (this.state === GameState.REWINDING) {
       this.stepRewinding(dt);
     } else if (this.state === GameState.GAME_OVER) {
@@ -707,6 +760,11 @@ export class RunItBackEngine {
         this.coinsCollected += 1;
         this.surgeEnergy = Math.min(WORLD_CONSTANTS.SURGE_COST, this.surgeEnergy + 1);
         this.score += WORLD_CONSTANTS.COIN_SCORE;
+        if ([25,50,75].includes(this.surgeEnergy) && this.surgeEnergy !== this.lastEnergyMilestone) {
+          this.lastEnergyMilestone = this.surgeEnergy;
+          this.audio.playAnchorSet();
+          this.spawnBurst(c.x,c.y,c.z,this.cyanPartMat,18,6);
+        }
         this.worldPool.hideCollectedCoin(c.id);
         this.spawnBurst(c.x, c.y, c.z, this.goldPartMat, 9, 5.5);
       }
@@ -1029,6 +1087,7 @@ export class RunItBackEngine {
     this.mats.dispose();
     this.envTexture.dispose();
     this.particleGeo.dispose();
+    this.cyanPartMat.dispose();
     this.goldPartMat.dispose();
     this.purplePartMat.dispose();
     this.amberPartMat.dispose();
