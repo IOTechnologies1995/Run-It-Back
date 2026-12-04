@@ -105,18 +105,10 @@ export class PlayerPhysics {
     const seg = world.getSegment(segIndex);
     const nextSeg = world.getSegment(segIndex + 1);
 
-    // If approaching or inside a FORK segment, swiping left/right can select the branch!
-    if (
-      seg.kind === SegmentKind.FORK ||
-      (nextSeg.kind === SegmentKind.FORK &&
-        seg.zStart - this.z > WORLD_CONSTANTS.SEGMENT_LENGTH * 0.65)
-    ) {
+    // Branch selection is separate from lane movement; commit only once.
+    if (this.branchKey === 'MAIN' && (seg.kind === SegmentKind.FORK ||
+        (nextSeg.kind === SegmentKind.FORK && seg.zStart - this.z > WORLD_CONSTANTS.SEGMENT_LENGTH * 0.65))) {
       this.pendingBranchChoice = dir < 0 ? 'LEFT' : 'RIGHT';
-      if (seg.kind === SegmentKind.FORK) {
-        this.branchKey = this.pendingBranchChoice;
-        this.lane = dir < 0 ? -1 : 1;
-        return true;
-      }
     }
 
     const nextLane = Math.max(-1, Math.min(1, this.lane + dir)) as -1 | 0 | 1;
@@ -176,7 +168,7 @@ export class PlayerPhysics {
     // Progressive speed ramp
     this.baseSpeed = Math.min(
       WORLD_CONSTANTS.PLAYER_MAX_SPEED,
-      this.baseSpeed + WORLD_CONSTANTS.SPEED_RAMP_PER_SECOND * dt
+      this.baseSpeed + (this.elapsedRunTime > 30 ? WORLD_CONSTANTS.SPEED_RAMP_PER_SECOND * dt : 0)
     );
 
     if (this.stumbleTimer > 0) {
@@ -191,7 +183,7 @@ export class PlayerPhysics {
 
     // Advance forward (-Z)
     this.z -= this.speed * dt;
-    this.runCycle += this.speed * dt * 0.48;
+    this.runCycle += this.speed * dt * 0.75;
 
     // Resolve current segment & branch geometry
     const segIndex = world.getSegmentIndexAtZ(this.z);
@@ -244,7 +236,7 @@ export class PlayerPhysics {
 
     // Smooth lateral lane damping
     const targetX = this.branchCenterX + this.lane * WORLD_CONSTANTS.LANE_WIDTH;
-    this.x += (targetX - this.x) * (1 - Math.exp(-16 * dt));
+    this.x += (targetX - this.x) * (1 - Math.exp(-28 * dt));
 
     // Slide timer
     if (this.isSliding) {

@@ -11,13 +11,11 @@ import { GameState, HudSnapshot } from '../game/types';
 interface GameHudProps {
   hud: HudSnapshot;
   onPause: () => void;
-  onTriggerAnchor: () => void;
 }
 
 export const GameHud: React.FC<GameHudProps> = ({
   hud,
   onPause,
-  onTriggerAnchor,
 }) => {
   const isRewinding = hud.state === GameState.REWINDING;
   const cooldownPct = Math.round(hud.anchorCooldown * 100);
@@ -179,13 +177,9 @@ export const GameHud: React.FC<GameHudProps> = ({
             </div>
           </div>
 
-          {/* Primary Temporal Anchor Thumb Control */}
-          <button
-            type="button"
-            data-hud-control="true"
-            onClick={onTriggerAnchor}
-            disabled={!canAnchor}
-            className={`pointer-events-auto relative overflow-hidden min-h-[56px] px-5 py-3 rounded-2xl border font-semibold text-sm flex items-center gap-2.5 transition-transform active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
+          {/* Passive temporal gesture hint */}
+          <div role="status"
+            className={`pointer-events-none relative overflow-hidden min-h-[56px] px-5 py-3 rounded-2xl border font-semibold text-sm flex items-center gap-2.5 transition-transform active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
               canAnchor
                 ? 'bg-[#2a104f]/95 border-purple-400/75 text-purple-50 hover:bg-[#361566] shadow-lg shadow-purple-950/60'
                 : 'bg-[#120d21]/85 border-slate-700/70 text-slate-400 cursor-not-allowed'
@@ -203,12 +197,12 @@ export const GameHud: React.FC<GameHudProps> = ({
               ) : (
                 <History className="w-5 h-5 text-purple-300" />
               )}
-              <span>{hud.anchorActionLabel}</span>
+              <span>{canAnchor ? 'Tap: ' + hud.anchorActionLabel : 'Recharging'}</span>
               <span className="hidden sm:inline text-xs font-mono-tabular text-purple-300/80 ml-1">
                 [E]
               </span>
             </span>
-          </button>
+          </div>
         </div>
       </div>
     </div>

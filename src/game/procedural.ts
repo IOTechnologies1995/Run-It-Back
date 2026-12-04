@@ -233,163 +233,29 @@ export class ProceduralWorld {
       return { branchKey, centerX, obstacles, gaps, collectibles };
     }
 
-    // Choose a structured pattern for this segment so gameplay stays fair, readable, and varied
-    const roll = rng();
+    // One hazard row per segment, with deterministic recovery segments.
+    // A clear lane is always available, including at maximum speed.
     const safeLane = LANES[Math.floor(rng() * 3)];
-
-    if (roll < 0.22) {
-      // Pattern A: Transverse gap across 2 or 3 lanes (jumpable!) + high gold arc
-      const fullWidthGap = rng() < 0.45 + difficulty * 0.25;
-      const gapLanes: Array<-1 | 0 | 1> = fullWidthGap
-        ? [-1, 0, 1]
-        : LANES.filter((l) => l !== safeLane);
-      const gapLength = 4.6 + difficulty * 1.4;
-      const gapStart = 8.5;
-
-      gaps.push({
-        id: `g:${segIndex}:${branchKey}:0`,
-        lanes: gapLanes,
-        localZStart: gapStart,
-        length: gapLength,
-      });
-
-      // Gold arc jumping over the gap
-      const arcLane = fullWidthGap ? safeLane : gapLanes[0];
-      collectibles.push(
-        {
-          id: `c:${segIndex}:${branchKey}:arc0`,
-          lane: arcLane,
-          localZ: gapStart - 1.5,
-          yOffset: 1.35,
-        },
-        {
-          id: `c:${segIndex}:${branchKey}:arc1`,
-          lane: arcLane,
-          localZ: gapStart + gapLength * 0.5,
-          yOffset: 2.45,
-        },
-        {
-          id: `c:${segIndex}:${branchKey}:arc2`,
-          lane: arcLane,
-          localZ: gapStart + gapLength + 1.5,
-          yOffset: 1.35,
+    const risky = branchKey === 'RIGHT';
+    const recovery = segIndex % 3 === 0 || rng() < (risky ? 0.12 : 0.32);
+    const blocked = LANES.filter(l => l !== safeLane);
+    const hazardZ = 11;
+    if (!recovery) {
+      const roll = rng();
+      if (roll < 0.22) {
+        gaps.push({ id: `g:${segIndex}:${branchKey}:0`, lanes: [blocked[0]], localZStart: 9, length: 3 });
+      } else {
+        const kind = roll < 0.5 ? ObstacleKind.STUMBLE_BARRIER : roll < 0.75 ? ObstacleKind.OVERHEAD_GATE : ObstacleKind.MAJOR_HAZARD;
+        obstacles.push({ id: `o:${segIndex}:${branchKey}:0`, kind, lane: blocked[0], localZ: hazardZ });
+        if (rng() < (risky ? 0.35 + difficulty * 0.25 : difficulty * 0.25)) {
+          obstacles.push({ id: `o:${segIndex}:${branchKey}:1`, kind: ObstacleKind.STUMBLE_BARRIER, lane: blocked[1], localZ: hazardZ });
         }
-      );
-    } else if (roll < 0.52) {
-      // Pattern B: Staggered Major Hazards + Stumble Barrier (always leaves >=1 clear lane)
-      const z1 = 7.0;
-      const z2 = 16.0;
-
-      // Row 1: 1 major hazard + 1 stumble barrier
-      const blockedLanes1 = LANES.filter((l) => l !== safeLane);
-      obstacles.push({
-        id: `o:${segIndex}:${branchKey}:r1a`,
-        kind: ObstacleKind.MAJOR_HAZARD,
-        lane: blockedLanes1[0],
-        localZ: z1,
-      });
-      if (rng() < 0.72) {
-        obstacles.push({
-          id: `o:${segIndex}:${branchKey}:r1b`,
-          kind: ObstacleKind.STUMBLE_BARRIER,
-          lane: blockedLanes1[1],
-          localZ: z1,
-        });
-      }
-
-      // Row 2: different open lane with overhead slide gate or major hazard
-      const safeLane2 = LANES[(LANES.indexOf(safeLane) + 1 + Math.floor(rng() * 2)) % 3];
-      const blockedLanes2 = LANES.filter((l) => l !== safeLane2);
-      obstacles.push({
-        id: `o:${segIndex}:${branchKey}:r2a`,
-        kind: rng() < 0.55 ? ObstacleKind.OVERHEAD_GATE : ObstacleKind.MAJOR_HAZARD,
-        lane: blockedLanes2[0],
-        localZ: z2,
-      });
-      if (rng() < 0.5 + difficulty * 0.35) {
-        obstacles.push({
-          id: `o:${segIndex}:${branchKey}:r2b`,
-          kind: ObstacleKind.STUMBLE_BARRIER,
-          lane: blockedLanes2[1],
-          localZ: z2,
-        });
-      }
-
-      // Coin ribbon weaving along the safe path
-      for (let i = 0; i < 4; i++) {
-        collectibles.push({
-          id: `c:${segIndex}:${branchKey}:w:${i}`,
-          lane: i < 2 ? safeLane : safeLane2,
-          localZ: 3.5 + i * 4.5,
-          yOffset: 1.0,
-        });
-      }
-    } else if (roll < 0.78) {
-      // Pattern C: Full-width or dual Overhead Slide Gates + follow-up jump hurdle
-      const gateZ = 8.5;
-      for (const lane of LANES) {
-        obstacles.push({
-          id: `o:${segIndex}:${branchKey}:og:${lane}`,
-          kind: ObstacleKind.OVERHEAD_GATE,
-          lane,
-          localZ: gateZ,
-        });
-      }
-      // Coins low beneath the slide gate
-      const coinLane = safeLane;
-      for (let i = 0; i < 3; i++) {
-        collectibles.push({
-          id: `c:${segIndex}:${branchKey}:sl:${i}`,
-          lane: coinLane,
-          localZ: gateZ - 2.2 + i * 2.2,
-          yOffset: 0.65,
-        });
-      }
-
-      // Secondary stumble hurdle further down on 2 lanes
-      if (rng() < 0.65 + difficulty * 0.25) {
-        const hurdleLanes = LANES.filter((l) => l !== coinLane);
-        for (const hl of hurdleLanes) {
-          obstacles.push({
-            id: `o:${segIndex}:${branchKey}:sh:${hl}`,
-            kind: ObstacleKind.STUMBLE_BARRIER,
-            lane: hl,
-            localZ: 17.5,
-          });
-        }
-      }
-    } else {
-      // Pattern D: High-risk High-reward Corridor (double major walls framing gold line + stumble hurdle)
-      const bonusLane = safeLane;
-      for (const lane of LANES) {
-        if (lane !== bonusLane) {
-          obstacles.push({
-            id: `o:${segIndex}:${branchKey}:wall:${lane}`,
-            kind: ObstacleKind.MAJOR_HAZARD,
-            lane,
-            localZ: 9.5,
-          });
-        }
-      }
-      // Stumble barrier in the bonus lane that can be jumped for aerial coins
-      obstacles.push({
-        id: `o:${segIndex}:${branchKey}:midHurdle`,
-        kind: ObstacleKind.STUMBLE_BARRIER,
-        lane: bonusLane,
-        localZ: 14.5,
-      });
-
-      for (let i = 0; i < 5; i++) {
-        const cz = 4.5 + i * 3.2;
-        collectibles.push({
-          id: `c:${segIndex}:${branchKey}:hr:${i}`,
-          lane: bonusLane,
-          localZ: cz,
-          yOffset: Math.abs(cz - 14.5) < 2.2 ? 2.3 : 1.0,
-        });
       }
     }
-
+    const count = risky ? 6 : 4;
+    for (let i = 0; i < count; i++) {
+      collectibles.push({ id: `c:${segIndex}:${branchKey}:safe:${i}`, lane: safeLane, localZ: 3 + i * (16 / (count - 1)), yOffset: 1 });
+    }
     return { branchKey, centerX, obstacles, gaps, collectibles };
   }
 }

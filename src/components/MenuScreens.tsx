@@ -51,7 +51,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 1
+          Run It Back - Alpha 2
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -113,7 +113,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
         </div>
 
         <p className="text-center text-[11px] text-slate-400 pt-1">
-          Swipe or use Arrow / WASD keys · Press E for Temporal Anchor
+          Swipe to move · Tap to anchor · Keyboard: arrows / WASD / E
         </p>
       </div>
     </div>
@@ -566,7 +566,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
               Rolling Temporal Anchors (Point A & Point B)
             </h3>
             <p className="text-xs text-slate-300">
-              Tap the purple Anchor button (or press E / Shift) to drop Point A. Tap again to set Point B and immediately rewind back to Point A, restoring your exact position and movement state. Setting another anchor replaces the oldest anchor and rewinds you to the preceding anchor. World layouts stay identical, and previously collected gold points cannot be collected twice.
+              Tap the gameplay screen (or press E / Shift) to drop Point A. Tap again to set Point B and immediately rewind back to Point A, restoring your exact position and movement state. Setting another anchor replaces the oldest anchor and rewinds you to the preceding anchor. World layouts stay identical, and previously collected gold points cannot be collected twice.
             </p>
           </div>
 
@@ -635,7 +635,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 1
+            Run It Back - Alpha 2
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
