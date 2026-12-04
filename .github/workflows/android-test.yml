@@ -18,7 +18,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: oven-sh/setup-bun@v2
-      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - run: bun install
       - run: bun run lint
       - run: bun run build
