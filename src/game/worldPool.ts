@@ -302,6 +302,11 @@ export class WorldVisualPool {
         ? this.archWidePool.acquire()
         : this.archStraightPool.acquire();
       scenery.position.set(0, 0, midZ);
+      const reactor = scenery.getObjectByName('reactor');
+      const lab = scenery.getObjectByName('laboratory');
+      const sector = Math.floor(data.index / 8) % 3;
+      if (reactor) reactor.visible = sector === 1 && data.index % 2 === 0;
+      if (lab) lab.visible = sector === 0 && this.quality !== GraphicsQuality.LOW;
       const fracture = scenery.getObjectByName('fracture');
       if (fracture) fracture.visible = data.index >= 45 && this.quality !== GraphicsQuality.LOW;
       group.add(scenery);
