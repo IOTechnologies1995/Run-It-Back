@@ -176,7 +176,7 @@ export default function App() {
         />
       )}
 
-      {intro && <StoryComic onFinish={finishIntro} sound={settings.soundEnabled ? settings.soundVolume : 0}/> }
+      {intro && <StoryComic reducedEffects={settings.reducedEffects} onFinish={finishIntro} sound={settings.soundEnabled ? settings.soundVolume : 0}/> }
       {launch !== null && <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#041a30]/80" role="status">
         <div className="holo-pane p-8 w-[85%] text-center launch-panel">
           <p className="text-xs tracking-widest text-cyan-300">PROJECT RECURSION // 07</p>
