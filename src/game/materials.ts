@@ -4,6 +4,7 @@ export interface MaterialLibrary {
   facilityPanel: THREE.MeshStandardMaterial;
   plasmaHalo: THREE.ShaderMaterial;
   rippleWave: THREE.ShaderMaterial;
+  rippleStumble: THREE.ShaderMaterial;
   railHalo: THREE.MeshBasicMaterial;
   deckMain: THREE.MeshStandardMaterial;
   deckFork: THREE.MeshStandardMaterial;
@@ -375,16 +376,30 @@ export function createMaterialLibrary(
     vertexShader:`varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
     fragmentShader:`uniform float time; varying vec3 n; varying vec3 v; void main(){float rim=pow(1.-abs(dot(normalize(n),normalize(v))),1.5);float pulse=.7+.3*sin(time*5.+n.y*12.);gl_FragColor=vec4(1.,.48,.08,rim*pulse*.8);}`
   });
-  const rippleWave = new THREE.ShaderMaterial({
+  const makeRipple = (color: string) => new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
-    uniforms:{time:{value:0}},
-    vertexShader:`varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`uniform float time;varying vec2 p;void main(){float r=length(p);float wave=pow(.5+.5*sin(r*26.-time*7.+sin(p.y*8.+time)*1.2),7.);float edge=1.-smoothstep(.82,1.,r);gl_FragColor=vec4(1.,.13,.3,(.08+wave*.65)*edge);}`
+    uniforms:{time:{value:0},tint:{value:new THREE.Color(color)}},
+    vertexShader:`uniform float time; varying vec2 p; void main(){p=uv*2.-1.;vec3 q=position;q.z+=.13*sin(p.x*7.+p.y*4.+time*3.)+.07*sin(p.y*11.-time*4.);gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,
+    fragmentShader:`uniform float time;uniform vec3 tint;varying vec2 p;
+    void main(){
+      float edge=1.-smoothstep(.72,1.,abs(p.x)+.07*sin(p.y*13.+time*3.));
+      edge*=1.-smoothstep(.78,1.,abs(p.y));
+      float f=0.;
+      for(int i=0;i<5;i++){
+        float k=float(i);float y=-.72+k*.36;
+        float wave=y+.14*sin(p.x*6.+time*2.+k*2.)+.06*sin(p.x*17.-time*4.+k);
+        f+=exp(-abs(p.y-wave)*48.);
+      }
+      float haze=.12+.08*sin(p.x*9.+p.y*13.-time*3.);
+      gl_FragColor=vec4(mix(tint,vec3(1.),clamp(f*.55,0.,.65)),edge*clamp(haze+f*.65,0.,.85));
+    }`
   });
+  const rippleWave=makeRipple('#ff365c');
+  const rippleStumble=makeRipple('#ffcc36');
   const railHalo = new THREE.MeshBasicMaterial({color:'#13bfff',transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending});
   const allMaterials: THREE.Material[] = [
     railHalo,
-    plasmaHalo,rippleWave,
+    plasmaHalo,rippleWave,rippleStumble,
     facilityPanel,
     deckMain,
     deckFork,
@@ -412,7 +427,7 @@ export function createMaterialLibrary(
 
   return {
     railHalo,
-    plasmaHalo,rippleWave,
+    plasmaHalo,rippleWave,rippleStumble,
     facilityPanel,
     deckMain,
     deckFork,
