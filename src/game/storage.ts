@@ -11,6 +11,7 @@ const SCORES_KEY = 'run_it_back_alpha1_scores';
 export const DEFAULT_SETTINGS: GameSettings = {
   graphicsQuality: GraphicsQuality.HIGH,
   bloomIntensity: .22,
+  reducedEffects: true,
   storyEveryRun: false,
   soundEnabled: true,
   soundVolume: 0.75,
@@ -31,6 +32,7 @@ export function loadSettings(): GameSettings {
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<GameSettings>;
     return {
+      reducedEffects: parsed.reducedEffects !== false,
       bloomIntensity: typeof parsed.bloomIntensity === 'number' && Number.isFinite(parsed.bloomIntensity) ? Math.max(0,Math.min(.55,parsed.bloomIntensity)) : .22,
       storyEveryRun: parsed.storyEveryRun === true,
       graphicsQuality:
