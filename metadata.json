@@ -1,0 +1,6 @@
+{
+  "name": "Run It Back",
+  "description": "Run It Back - Alpha 1 by IO TechTronics. An offline futuristic 3D endless runner featuring branching pathways, rolling temporal anchors, and a movement-replaying hostile Echo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

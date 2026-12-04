@@ -1,0 +1,177 @@
+import { InputAction, SwipeSensitivity } from './types';
+
+export type InputCallback = (action: InputAction) => void;
+
+const THRESHOLDS: Record<SwipeSensitivity, number> = {
+  [SwipeSensitivity.LOW]: 48,
+  [SwipeSensitivity.NORMAL]: 32,
+  [SwipeSensitivity.HIGH]: 20,
+};
+
+/**
+ * Unified mobile touch-swipe + desktop keyboard input manager.
+ * Ignores touch events originating from interactive HUD controls (`data-hud-control`).
+ */
+export class InputController {
+  private targetEl: HTMLElement | null = null;
+  private callback: InputCallback;
+  private sensitivity: SwipeSensitivity = SwipeSensitivity.NORMAL;
+  private touchStartX = 0;
+  private touchStartY = 0;
+  private touchActive = false;
+  private swipeConsumed = false;
+  private pointerDown = false;
+  private pointerStartX = 0;
+  private pointerStartY = 0;
+  private pointerConsumed = false;
+
+  constructor(callback: InputCallback) {
+    this.callback = callback;
+  }
+
+  public setSensitivity(sensitivity: SwipeSensitivity): void {
+    this.sensitivity = sensitivity;
+  }
+
+  public attach(element: HTMLElement): void {
+    this.detach();
+    this.targetEl = element;
+    window.addEventListener('keydown', this.handleKeyDown, { passive: false });
+    element.addEventListener('touchstart', this.handleTouchStart, {
+      passive: false,
+    });
+    element.addEventListener('touchmove', this.handleTouchMove, {
+      passive: false,
+    });
+    element.addEventListener('touchend', this.handleTouchEnd, {
+      passive: true,
+    });
+    element.addEventListener('touchcancel', this.handleTouchEnd, {
+      passive: true,
+    });
+    // Also support mouse drag swiping for desktop testing without keyboard
+    element.addEventListener('mousedown', this.handleMouseDown);
+    window.addEventListener('mousemove', this.handleMouseMove);
+    window.addEventListener('mouseup', this.handleMouseUp);
+  }
+
+  public detach(): void {
+    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('mousemove', this.handleMouseMove);
+    window.removeEventListener('mouseup', this.handleMouseUp);
+    if (this.targetEl) {
+      this.targetEl.removeEventListener('touchstart', this.handleTouchStart);
+      this.targetEl.removeEventListener('touchmove', this.handleTouchMove);
+      this.targetEl.removeEventListener('touchend', this.handleTouchEnd);
+      this.targetEl.removeEventListener('touchcancel', this.handleTouchEnd);
+      this.targetEl.removeEventListener('mousedown', this.handleMouseDown);
+      this.targetEl = null;
+    }
+  }
+
+  private isHudElement(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    return Boolean(target.closest('[data-hud-control="true"], button, input, a'));
+  }
+
+  private handleKeyDown = (e: KeyboardEvent): void => {
+    if (e.repeat) return;
+    switch (e.code) {
+      case 'ArrowLeft':
+      case 'KeyA':
+        e.preventDefault();
+        this.callback(InputAction.LEFT);
+        break;
+      case 'ArrowRight':
+      case 'KeyD':
+        e.preventDefault();
+        this.callback(InputAction.RIGHT);
+        break;
+      case 'ArrowUp':
+      case 'KeyW':
+      case 'Space':
+        e.preventDefault();
+        this.callback(InputAction.JUMP);
+        break;
+      case 'ArrowDown':
+      case 'KeyS':
+        e.preventDefault();
+        this.callback(InputAction.SLIDE);
+        break;
+      case 'KeyE':
+      case 'KeyF':
+      case 'ShiftLeft':
+      case 'ShiftRight':
+        e.preventDefault();
+        this.callback(InputAction.ANCHOR);
+        break;
+      case 'Escape':
+      case 'KeyP':
+        e.preventDefault();
+        this.callback(InputAction.PAUSE);
+        break;
+    }
+  };
+
+  private handleTouchStart = (e: TouchEvent): void => {
+    if (this.isHudElement(e.target)) return;
+    if (e.touches.length === 0) return;
+    const t = e.touches[0];
+    this.touchStartX = t.clientX;
+    this.touchStartY = t.clientY;
+    this.touchActive = true;
+    this.swipeConsumed = false;
+  };
+
+  private handleTouchMove = (e: TouchEvent): void => {
+    if (!this.touchActive || this.swipeConsumed || e.touches.length === 0) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    const dx = t.clientX - this.touchStartX;
+    const dy = t.clientY - this.touchStartY;
+    const threshold = THRESHOLDS[this.sensitivity];
+
+    if (Math.hypot(dx, dy) >= threshold) {
+      this.swipeConsumed = true;
+      this.emitDirectional(dx, dy);
+    }
+  };
+
+  private handleTouchEnd = (): void => {
+    this.touchActive = false;
+    this.swipeConsumed = false;
+  };
+
+  private handleMouseDown = (e: MouseEvent): void => {
+    if (e.button !== 0 || this.isHudElement(e.target)) return;
+    this.pointerDown = true;
+    this.pointerConsumed = false;
+    this.pointerStartX = e.clientX;
+    this.pointerStartY = e.clientY;
+  };
+
+  private handleMouseMove = (e: MouseEvent): void => {
+    if (!this.pointerDown || this.pointerConsumed) return;
+    const dx = e.clientX - this.pointerStartX;
+    const dy = e.clientY - this.pointerStartY;
+    const threshold = THRESHOLDS[this.sensitivity] + 8;
+
+    if (Math.hypot(dx, dy) >= threshold) {
+      this.pointerConsumed = true;
+      this.emitDirectional(dx, dy);
+    }
+  };
+
+  private handleMouseUp = (): void => {
+    this.pointerDown = false;
+    this.pointerConsumed = false;
+  };
+
+  private emitDirectional(dx: number, dy: number): void {
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      this.callback(dx < 0 ? InputAction.LEFT : InputAction.RIGHT);
+    } else {
+      this.callback(dy < 0 ? InputAction.JUMP : InputAction.SLIDE);
+    }
+  }
+}

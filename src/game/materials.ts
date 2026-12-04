@@ -1,0 +1,404 @@
+import * as THREE from 'three';
+
+export interface MaterialLibrary {
+  deckMain: THREE.MeshStandardMaterial;
+  deckFork: THREE.MeshStandardMaterial;
+  deckMetalTrim: THREE.MeshStandardMaterial;
+  cyanGlow: THREE.MeshStandardMaterial;
+  cyanSubtleGlow: THREE.MeshStandardMaterial;
+  goldCore: THREE.MeshStandardMaterial;
+  goldRing: THREE.MeshStandardMaterial;
+  purpleAnchorCore: THREE.MeshStandardMaterial;
+  purpleAnchorRing: THREE.MeshBasicMaterial;
+  stumbleBody: THREE.MeshStandardMaterial;
+  stumbleGlow: THREE.MeshStandardMaterial;
+  hazardBody: THREE.MeshStandardMaterial;
+  hazardLaser: THREE.MeshStandardMaterial;
+  runnerArmor: THREE.MeshStandardMaterial;
+  runnerJoint: THREE.MeshStandardMaterial;
+  runnerAccent: THREE.MeshStandardMaterial;
+  echoBody: THREE.MeshStandardMaterial;
+  echoWire: THREE.MeshBasicMaterial;
+  echoGlow: THREE.MeshBasicMaterial;
+  sceneryMetal: THREE.MeshStandardMaterial;
+  sceneryAccent: THREE.MeshStandardMaterial;
+  contactShadow: THREE.MeshBasicMaterial;
+  dispose: () => void;
+}
+
+function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  // Dark metallic brushed base
+  ctx.fillStyle = '#0e1524';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Brushed directional grain
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 240; i++) {
+    const x = (i * 19) % 512;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
+
+  // Metallic plate seams
+  ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
+  ctx.lineWidth = 4;
+  for (let y = 0; y < 512; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y);
+    ctx.stroke();
+  }
+
+  // Luminous cyan outer edge strips
+  ctx.fillStyle = '#06b6d4';
+  ctx.fillRect(8, 0, 10, 512);
+  ctx.fillRect(494, 0, 10, 512);
+
+  // Subtle cyan lane dividers (3 lanes across 512px)
+  const lane1 = Math.round(512 / 3);
+  const lane2 = Math.round((512 * 2) / 3);
+  ctx.fillStyle = 'rgba(34, 211, 238, 0.55)';
+  for (let y = 10; y < 512; y += 44) {
+    ctx.fillRect(lane1 - 2, y, 4, 24);
+    ctx.fillRect(lane2 - 2, y, 4, 24);
+  }
+
+  // Center directional chevrons for high-speed flow or fork guidance
+  if (isFork) {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let row = 0; row < 4; row++) {
+      const cy = 70 + row * 120;
+      // Left arrow
+      ctx.beginPath();
+      ctx.moveTo(190, cy + 28);
+      ctx.lineTo(120, cy);
+      ctx.lineTo(190, cy - 28);
+      ctx.stroke();
+      // Right arrow
+      ctx.beginPath();
+      ctx.moveTo(322, cy + 28);
+      ctx.lineTo(392, cy);
+      ctx.lineTo(322, cy - 28);
+      ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+    ctx.lineWidth = 4;
+    for (let row = 0; row < 4; row++) {
+      const cy = 64 + row * 128;
+      ctx.beginPath();
+      ctx.moveTo(228, cy + 16);
+      ctx.lineTo(256, cy - 10);
+      ctx.lineTo(284, cy + 16);
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 2);
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function createHazardStripeTexture(
+  primary: string,
+  secondary: string,
+  maxAniso: number
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = secondary;
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.fillStyle = primary;
+  for (let i = -256; i < 512; i += 48) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + 24, 0);
+    ctx.lineTo(i - 104, 256);
+    ctx.lineTo(i - 128, 256);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function createContactShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.35)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createMaterialLibrary(
+  renderer: THREE.WebGLRenderer
+): MaterialLibrary {
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+  const deckTex = createDeckTexture(false, maxAniso);
+  const forkTex = createDeckTexture(true, maxAniso);
+  const amberStripeTex = createHazardStripeTexture('#f59e0b', '#1c1917', maxAniso);
+  const crimsonStripeTex = createHazardStripeTexture('#dc2626', '#140c14', maxAniso);
+  const shadowTex = createContactShadowTexture();
+
+  const textures = [
+    deckTex,
+    forkTex,
+    amberStripeTex,
+    crimsonStripeTex,
+    shadowTex,
+  ];
+
+  const deckMain = new THREE.MeshStandardMaterial({
+    map: deckTex,
+    metalness: 0.72,
+    roughness: 0.34,
+  });
+
+  const deckFork = new THREE.MeshStandardMaterial({
+    map: forkTex,
+    metalness: 0.68,
+    roughness: 0.32,
+    emissive: new THREE.Color('#083344'),
+    emissiveIntensity: 0.35,
+  });
+
+  const deckMetalTrim = new THREE.MeshStandardMaterial({
+    color: '#1b263b',
+    metalness: 0.86,
+    roughness: 0.28,
+  });
+
+  const cyanGlow = new THREE.MeshStandardMaterial({
+    color: '#22d3ee',
+    emissive: new THREE.Color('#06b6d4'),
+    emissiveIntensity: 2.0,
+    metalness: 0.2,
+    roughness: 0.18,
+  });
+
+  const cyanSubtleGlow = new THREE.MeshStandardMaterial({
+    color: '#0e7490',
+    emissive: new THREE.Color('#0891b2'),
+    emissiveIntensity: 0.9,
+    metalness: 0.4,
+    roughness: 0.35,
+  });
+
+  const goldCore = new THREE.MeshStandardMaterial({
+    color: '#fbbf24',
+    emissive: new THREE.Color('#d97706'),
+    emissiveIntensity: 0.65,
+    metalness: 0.94,
+    roughness: 0.14,
+  });
+
+  const goldRing = new THREE.MeshStandardMaterial({
+    color: '#fde68a',
+    emissive: new THREE.Color('#b45309'),
+    emissiveIntensity: 0.35,
+    metalness: 0.85,
+    roughness: 0.22,
+  });
+
+  const purpleAnchorCore = new THREE.MeshStandardMaterial({
+    color: '#c084fc',
+    emissive: new THREE.Color('#9333ea'),
+    emissiveIntensity: 2.2,
+    metalness: 0.35,
+    roughness: 0.15,
+    transparent: true,
+    opacity: 0.92,
+  });
+
+  const purpleAnchorRing = new THREE.MeshBasicMaterial({
+    color: '#d8b4fe',
+    transparent: true,
+    opacity: 0.82,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const stumbleBody = new THREE.MeshStandardMaterial({
+    map: amberStripeTex,
+    metalness: 0.55,
+    roughness: 0.42,
+  });
+
+  const stumbleGlow = new THREE.MeshStandardMaterial({
+    color: '#fbbf24',
+    emissive: new THREE.Color('#f59e0b'),
+    emissiveIntensity: 1.7,
+    metalness: 0.25,
+    roughness: 0.2,
+  });
+
+  const hazardBody = new THREE.MeshStandardMaterial({
+    map: crimsonStripeTex,
+    metalness: 0.78,
+    roughness: 0.3,
+  });
+
+  const hazardLaser = new THREE.MeshStandardMaterial({
+    color: '#ff3b5c',
+    emissive: new THREE.Color('#ef4444'),
+    emissiveIntensity: 2.4,
+    metalness: 0.15,
+    roughness: 0.12,
+  });
+
+  const runnerArmor = new THREE.MeshStandardMaterial({
+    color: '#dbeafe',
+    metalness: 0.78,
+    roughness: 0.24,
+  });
+
+  const runnerJoint = new THREE.MeshStandardMaterial({
+    color: '#1e293b',
+    metalness: 0.45,
+    roughness: 0.58,
+  });
+
+  const runnerAccent = new THREE.MeshStandardMaterial({
+    color: '#38bdf8',
+    emissive: new THREE.Color('#06b6d4'),
+    emissiveIntensity: 2.1,
+    metalness: 0.2,
+    roughness: 0.15,
+  });
+
+  const echoBody = new THREE.MeshStandardMaterial({
+    color: '#ff2a4d',
+    emissive: new THREE.Color('#dc2626'),
+    emissiveIntensity: 1.65,
+    metalness: 0.35,
+    roughness: 0.25,
+    transparent: true,
+    opacity: 0.58,
+    depthWrite: false,
+  });
+
+  const echoWire = new THREE.MeshBasicMaterial({
+    color: '#ff6b81',
+    wireframe: true,
+    transparent: true,
+    opacity: 0.48,
+    depthWrite: false,
+  });
+
+  const echoGlow = new THREE.MeshBasicMaterial({
+    color: '#ff1f44',
+    transparent: true,
+    opacity: 0.75,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const sceneryMetal = new THREE.MeshStandardMaterial({
+    color: '#0c1322',
+    metalness: 0.82,
+    roughness: 0.38,
+  });
+
+  const sceneryAccent = new THREE.MeshStandardMaterial({
+    color: '#0891b2',
+    emissive: new THREE.Color('#06b6d4'),
+    emissiveIntensity: 1.15,
+    metalness: 0.3,
+    roughness: 0.3,
+  });
+
+  const contactShadow = new THREE.MeshBasicMaterial({
+    map: shadowTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.65,
+  });
+
+  const allMaterials: THREE.Material[] = [
+    deckMain,
+    deckFork,
+    deckMetalTrim,
+    cyanGlow,
+    cyanSubtleGlow,
+    goldCore,
+    goldRing,
+    purpleAnchorCore,
+    purpleAnchorRing,
+    stumbleBody,
+    stumbleGlow,
+    hazardBody,
+    hazardLaser,
+    runnerArmor,
+    runnerJoint,
+    runnerAccent,
+    echoBody,
+    echoWire,
+    echoGlow,
+    sceneryMetal,
+    sceneryAccent,
+    contactShadow,
+  ];
+
+  return {
+    deckMain,
+    deckFork,
+    deckMetalTrim,
+    cyanGlow,
+    cyanSubtleGlow,
+    goldCore,
+    goldRing,
+    purpleAnchorCore,
+    purpleAnchorRing,
+    stumbleBody,
+    stumbleGlow,
+    hazardBody,
+    hazardLaser,
+    runnerArmor,
+    runnerJoint,
+    runnerAccent,
+    echoBody,
+    echoWire,
+    echoGlow,
+    sceneryMetal,
+    sceneryAccent,
+    contactShadow,
+    dispose: () => {
+      allMaterials.forEach((m) => m.dispose());
+      textures.forEach((t) => t.dispose());
+    },
+  };
+}

@@ -1,0 +1,216 @@
+import React from 'react';
+import {
+  AlertTriangle,
+  GitFork,
+  History,
+  Pause,
+  RotateCcw,
+} from 'lucide-react';
+import { GameState, HudSnapshot } from '../game/types';
+
+interface GameHudProps {
+  hud: HudSnapshot;
+  onPause: () => void;
+  onTriggerAnchor: () => void;
+}
+
+export const GameHud: React.FC<GameHudProps> = ({
+  hud,
+  onPause,
+  onTriggerAnchor,
+}) => {
+  const isRewinding = hud.state === GameState.REWINDING;
+  const cooldownPct = Math.round(hud.anchorCooldown * 100);
+  const canAnchor = hud.state === GameState.PLAYING && hud.anchorCooldown <= 0.01;
+
+  const echoRelation =
+    hud.echo.distanceMeters > 0
+      ? `${hud.echo.distanceMeters}m behind`
+      : hud.echo.distanceMeters < 0
+        ? `${Math.abs(hud.echo.distanceMeters)}m ahead`
+        : 'Close range';
+
+  const branchNote = !hud.echo.sameBranch
+    ? ` · ${hud.echo.branch === 'LEFT' ? 'Left path' : hud.echo.branch === 'RIGHT' ? 'Right path' : 'Center'}`
+    : '';
+
+  return (
+    <div className="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between">
+      {/* Temporal Rewind Distortion Overlay (compositor-only, zero backdrop-filter) */}
+      {isRewinding && (
+        <div className="fixed inset-0 pointer-events-none z-20 overflow-hidden">
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at center, rgba(168,85,247,0.08) 25%, rgba(88,28,135,0.52) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-x-0 h-28 rewind-scanline"
+            style={{
+              background:
+                'linear-gradient(180deg, transparent 0%, rgba(192,132,252,0.45) 50%, transparent 100%)',
+            }}
+          />
+          <div className="absolute inset-x-0 top-1/4 flex justify-center">
+            <div className="px-4 py-2 rounded-lg bg-[#140a2a]/92 border border-purple-400/50 text-purple-200 font-display text-sm tracking-wider">
+              Temporal Jump Active
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Top Compact Bar: Score, Distance, High Score & Pause */}
+      <div className="safe-pt px-4 w-full max-w-2xl mx-auto">
+        <div className="flex items-start justify-between gap-3">
+          <div className="bg-[#080d1a]/88 border border-cyan-500/20 rounded-xl px-3.5 py-2 flex items-center gap-4">
+            <div>
+              <div className="text-[11px] text-slate-400 leading-none mb-1">
+                Score
+              </div>
+              <div className="font-mono-tabular text-xl font-bold text-amber-400 leading-none">
+                {hud.score.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="h-7 w-px bg-slate-700/70" aria-hidden="true" />
+
+            <div>
+              <div className="text-[11px] text-slate-400 leading-none mb-1">
+                Distance
+              </div>
+              <div className="font-mono-tabular text-base font-semibold text-cyan-300 leading-none">
+                {hud.distance}m
+              </div>
+            </div>
+
+            <div className="hidden sm:block h-7 w-px bg-slate-700/70" aria-hidden="true" />
+
+            <div className="hidden sm:block">
+              <div className="text-[11px] text-slate-400 leading-none mb-1">
+                Best
+              </div>
+              <div className="font-mono-tabular text-sm font-medium text-slate-200 leading-none">
+                {hud.highScore.toLocaleString()}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-hud-control="true"
+            onClick={onPause}
+            aria-label="Pause game"
+            className="pointer-events-auto min-w-[44px] min-h-[44px] rounded-xl bg-[#080d1a]/88 border border-slate-700/80 text-slate-100 hover:border-cyan-400/60 active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
+          >
+            <Pause className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Mobile Best Score + Active Echo Tracker Row */}
+        <div className="mt-2 flex flex-col gap-1.5">
+          <div className="sm:hidden text-xs text-slate-400 pl-1 font-mono-tabular">
+            Best {hud.highScore.toLocaleString()} · {hud.speedKmh} km/h
+          </div>
+
+          {hud.echo.active && (
+            <div
+              className={`rounded-xl px-3 py-2 border flex items-center justify-between gap-3 ${
+                hud.echo.threatLevel > 0.55
+                  ? 'bg-[#2a0912]/92 border-rose-500/70 text-rose-100'
+                  : 'bg-[#1a0a14]/88 border-rose-500/35 text-rose-200'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span className="text-xs font-semibold truncate">
+                  The Echo: {echoRelation}
+                  {branchNote}
+                </span>
+              </div>
+              <div className="w-20 h-1.5 rounded-full bg-rose-950 overflow-hidden shrink-0">
+                <div
+                  className="h-full bg-rose-500 transition-transform duration-100 origin-left"
+                  style={{
+                    transform: `scaleX(${Math.max(0.12, hud.echo.threatLevel)})`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Contextual Gameplay Alerts (Fork ahead / Stumble warning) */}
+          {hud.approachingFork && (
+            <div className="self-center px-3.5 py-1.5 rounded-lg bg-[#081b29]/90 border border-cyan-400/45 text-cyan-200 text-xs font-medium flex items-center gap-2">
+              <GitFork className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+              <span>Fork Ahead — Swipe Left or Right</span>
+            </div>
+          )}
+
+          {hud.isStumbling && (
+            <div className="self-center px-3.5 py-1.5 rounded-lg bg-[#2a1806]/92 border border-amber-500/60 text-amber-200 text-xs font-semibold">
+              Stumbled — Speed Reduced
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Ergonomic Thumb-Zone Temporal Control Bar */}
+      <div className="safe-pb px-4 w-full max-w-2xl mx-auto">
+        <div className="flex items-end justify-between gap-3">
+          {/* Anchor Status Indicators (Unboxed typography inside compact status panel) */}
+          <div className="bg-[#080d1a]/88 border border-purple-500/25 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 min-w-[144px]">
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="text-purple-300 font-semibold">Point A</span>
+              <span className="font-mono-tabular text-slate-200">
+                {hud.anchorA ? `${hud.anchorA.distance}m` : 'Not set'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="text-purple-400/90 font-semibold">Point B</span>
+              <span className="font-mono-tabular text-slate-300">
+                {hud.anchorB
+                  ? `${hud.anchorB.distance}m`
+                  : hud.anchorA
+                    ? 'Ready'
+                    : 'Locked'}
+              </span>
+            </div>
+          </div>
+
+          {/* Primary Temporal Anchor Thumb Control */}
+          <button
+            type="button"
+            data-hud-control="true"
+            onClick={onTriggerAnchor}
+            disabled={!canAnchor}
+            className={`pointer-events-auto relative overflow-hidden min-h-[56px] px-5 py-3 rounded-2xl border font-semibold text-sm flex items-center gap-2.5 transition-transform active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
+              canAnchor
+                ? 'bg-[#2a104f]/95 border-purple-400/75 text-purple-50 hover:bg-[#361566] shadow-lg shadow-purple-950/60'
+                : 'bg-[#120d21]/85 border-slate-700/70 text-slate-400 cursor-not-allowed'
+            }`}
+          >
+            {cooldownPct > 0 && (
+              <div
+                className="absolute inset-0 bg-purple-950/75 origin-left pointer-events-none"
+                style={{ transform: `scaleX(${cooldownPct / 100})` }}
+              />
+            )}
+            <span className="relative z-10 flex items-center gap-2">
+              {hud.anchorA ? (
+                <RotateCcw className="w-5 h-5 text-purple-300" />
+              ) : (
+                <History className="w-5 h-5 text-purple-300" />
+              )}
+              <span>{hud.anchorActionLabel}</span>
+              <span className="hidden sm:inline text-xs font-mono-tabular text-purple-300/80 ml-1">
+                [E]
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

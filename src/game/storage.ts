@@ -1,0 +1,132 @@
+import {
+  GameSettings,
+  GraphicsQuality,
+  HighScoreData,
+  SwipeSensitivity,
+} from './types';
+
+const SETTINGS_KEY = 'run_it_back_alpha1_settings';
+const SCORES_KEY = 'run_it_back_alpha1_scores';
+
+export const DEFAULT_SETTINGS: GameSettings = {
+  graphicsQuality: GraphicsQuality.HIGH,
+  soundEnabled: true,
+  soundVolume: 0.75,
+  hapticsEnabled: true,
+  swipeSensitivity: SwipeSensitivity.NORMAL,
+};
+
+export const DEFAULT_SCORES: HighScoreData = {
+  bestScore: 0,
+  bestDistance: 0,
+  totalRewinds: 0,
+  runsPlayed: 0,
+};
+
+export function loadSettings(): GameSettings {
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return { ...DEFAULT_SETTINGS };
+    const parsed = JSON.parse(raw) as Partial<GameSettings>;
+    return {
+      graphicsQuality:
+        parsed.graphicsQuality &&
+        Object.values(GraphicsQuality).includes(parsed.graphicsQuality)
+          ? parsed.graphicsQuality
+          : DEFAULT_SETTINGS.graphicsQuality,
+      soundEnabled:
+        typeof parsed.soundEnabled === 'boolean'
+          ? parsed.soundEnabled
+          : DEFAULT_SETTINGS.soundEnabled,
+      soundVolume:
+        typeof parsed.soundVolume === 'number' &&
+        parsed.soundVolume >= 0 &&
+        parsed.soundVolume <= 1
+          ? parsed.soundVolume
+          : DEFAULT_SETTINGS.soundVolume,
+      hapticsEnabled:
+        typeof parsed.hapticsEnabled === 'boolean'
+          ? parsed.hapticsEnabled
+          : DEFAULT_SETTINGS.hapticsEnabled,
+      swipeSensitivity:
+        parsed.swipeSensitivity &&
+        Object.values(SwipeSensitivity).includes(parsed.swipeSensitivity)
+          ? parsed.swipeSensitivity
+          : DEFAULT_SETTINGS.swipeSensitivity,
+    };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveSettings(settings: GameSettings): void {
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Ignore storage errors in restricted WebViews
+  }
+}
+
+export function loadHighScores(): HighScoreData {
+  try {
+    const raw = window.localStorage.getItem(SCORES_KEY);
+    if (!raw) return { ...DEFAULT_SCORES };
+    const parsed = JSON.parse(raw) as Partial<HighScoreData>;
+    return {
+      bestScore: typeof parsed.bestScore === 'number' ? parsed.bestScore : 0,
+      bestDistance:
+        typeof parsed.bestDistance === 'number' ? parsed.bestDistance : 0,
+      totalRewinds:
+        typeof parsed.totalRewinds === 'number' ? parsed.totalRewinds : 0,
+      runsPlayed:
+        typeof parsed.runsPlayed === 'number' ? parsed.runsPlayed : 0,
+    };
+  } catch {
+    return { ...DEFAULT_SCORES };
+  }
+}
+
+export function recordRunResult(
+  score: number,
+  distance: number,
+  rewindsUsed: number
+): { data: HighScoreData; isNewHighScore: boolean } {
+  const prev = loadHighScores();
+  const isNewHighScore = score > prev.bestScore && score > 0;
+  const next: HighScoreData = {
+    bestScore: Math.max(prev.bestScore, Math.floor(score)),
+    bestDistance: Math.max(prev.bestDistance, Math.floor(distance)),
+    totalRewinds: prev.totalRewinds + rewindsUsed,
+    runsPlayed: prev.runsPlayed + 1,
+  };
+  try {
+    window.localStorage.setItem(SCORES_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  return { data: next, isNewHighScore };
+}
+
+export function resetHighScores(): HighScoreData {
+  const next = { ...DEFAULT_SCORES };
+  try {
+    window.localStorage.setItem(SCORES_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore
+  }
+  return next;
+}
+
+export function triggerHaptic(
+  enabled: boolean,
+  pattern: number | number[]
+): void {
+  if (!enabled) return;
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch {
+    // Haptics not supported on device
+  }
+}
