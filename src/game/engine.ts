@@ -154,8 +154,8 @@ export class RunItBackEngine {
 
     // Scene with deep obsidian-cyan futuristic atmosphere & horizon-matched fog
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#060a14');
-    this.scene.fog = new THREE.FogExp2('#060a14', 0.0115);
+    this.scene.background = new THREE.Color('#020713');
+    this.scene.fog = new THREE.FogExp2('#020713', 0.016);
 
     // Camera tuned for portrait mobile & landscape desktop alike
     const w = Math.max(1, container.clientWidth);
@@ -930,7 +930,7 @@ export class RunItBackEngine {
     this.camera.updateProjectionMatrix();
 
     const desiredX = this.physics.x * 0.84 + this.physics.branchCenterX * 0.16;
-    const desiredY = 3.25 + Math.max(0, this.physics.y) * 0.42;
+    const desiredY = 3.65 + Math.max(0, this.physics.y) * 0.42;
     const desiredZ = this.physics.z + 6.8;
 
     this.camera.position.x = THREE.MathUtils.damp(this.camera.position.x, desiredX, 10, dt);
@@ -945,7 +945,7 @@ export class RunItBackEngine {
 
     _camTarget.set(
       this.physics.x * 0.7 + this.physics.branchCenterX * 0.3,
-      0.65 + Math.max(0, this.physics.y) * 0.25,
+      0.35 + Math.max(0, this.physics.y) * 0.25,
       this.physics.z - 14
     );
     this.camera.lookAt(_camTarget);
