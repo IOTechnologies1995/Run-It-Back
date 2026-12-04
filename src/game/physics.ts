@@ -199,12 +199,13 @@ export class PlayerPhysics {
     const localZ = seg.zStart - this.z; // [0..SEGMENT_LENGTH]
     const segT = Math.max(0, Math.min(1, localZ / WORLD_CONSTANTS.SEGMENT_LENGTH));
 
+    const previousCenterX = this.branchCenterX;
     if(this.analogTarget!==null && this.branchKey==='MAIN' && seg.kind===SegmentKind.FORK && Math.abs(this.analogTarget)>.35){
       this.pendingBranchChoice=this.analogTarget<0?'LEFT':'RIGHT';
     }
     if (seg.kind === SegmentKind.FORK) {
       if (this.branchKey === 'MAIN') {
-        if (this.pendingBranchChoice) {
+        if (this.pendingBranchChoice && segT >= 0.2) {
           this.branchKey = this.pendingBranchChoice;
           events.branchSelected = this.branchKey;
         } else if (segT > 0.55) {
@@ -213,20 +214,16 @@ export class PlayerPhysics {
           events.branchSelected = this.branchKey;
         }
       }
-      const targetBranchX =
-        this.branchKey === 'LEFT'
-          ? -WORLD_CONSTANTS.BRANCH_HALF_SPREAD * segT
-          : this.branchKey === 'RIGHT'
-            ? WORLD_CONSTANTS.BRANCH_HALF_SPREAD * segT
-            : 0;
-      this.branchCenterX += (targetBranchX - this.branchCenterX) * (1 - Math.exp(-12 * dt));
+      const t = Math.max(0, Math.min(1, (segT - .55) / .45));
+      const blend = t*t*(3-2*t);
+      this.branchCenterX = world.getCorridorCenterX(this.branchKey) * blend;
     } else if (seg.kind === SegmentKind.BRANCH) {
       if (this.branchKey === 'MAIN') {
         this.branchKey = this.pendingBranchChoice ?? (this.x < 0 ? 'LEFT' : 'RIGHT');
       }
       this.pendingBranchChoice = null;
       const targetBranchX = world.getCorridorCenterX(this.branchKey);
-      this.branchCenterX += (targetBranchX - this.branchCenterX) * (1 - Math.exp(-14 * dt));
+      this.branchCenterX = targetBranchX;
     } else if (seg.kind === SegmentKind.MERGE) {
       this.pendingBranchChoice = null;
       const startX =
@@ -235,16 +232,16 @@ export class PlayerPhysics {
           : this.branchKey === 'RIGHT'
             ? WORLD_CONSTANTS.BRANCH_HALF_SPREAD
             : 0;
-      const targetBranchX = startX * (1 - segT);
-      this.branchCenterX += (targetBranchX - this.branchCenterX) * (1 - Math.exp(-12 * dt));
-      if (segT > 0.85) {
-        this.branchKey = 'MAIN';
-      }
+      const blend = segT * segT * (3 - 2 * segT);
+      this.branchCenterX = startX * (1 - blend);
     } else {
       this.branchKey = 'MAIN';
-      this.branchCenterX += (0 - this.branchCenterX) * (1 - Math.exp(-14 * dt));
+      this.branchCenterX = 0;
+      if(world.getSegment(segIndex+1).kind !== SegmentKind.FORK) this.pendingBranchChoice = null;
     }
 
+    // Carry the player with the corridor before applying independent steering.
+    this.x += this.branchCenterX - previousCenterX;
     // Smooth lateral lane damping
     const targetX = this.branchCenterX + (this.analogTarget ?? this.lane) * WORLD_CONSTANTS.LANE_WIDTH;
     this.x += (targetX - this.x) * (1 - Math.exp(-(this.analogTarget===null?28:8) * dt));
