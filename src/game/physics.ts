@@ -116,6 +116,8 @@ export class PlayerPhysics {
     if (this.branchKey === 'MAIN' && (seg.kind === SegmentKind.FORK ||
         (nextSeg.kind === SegmentKind.FORK && seg.zStart - this.z > WORLD_CONSTANTS.SEGMENT_LENGTH * 0.65))) {
       this.pendingBranchChoice = dir < 0 ? 'LEFT' : 'RIGHT';
+      // A junction selection consumes this gesture; it is not a lane change.
+      return true;
     }
 
     this.analogTarget=null;
@@ -205,16 +207,16 @@ export class PlayerPhysics {
     }
     if (seg.kind === SegmentKind.FORK) {
       if (this.branchKey === 'MAIN') {
-        if (this.pendingBranchChoice && segT >= 0.2) {
+        if (this.pendingBranchChoice && segT >= 0.35) {
           this.branchKey = this.pendingBranchChoice;
           events.branchSelected = this.branchKey;
-        } else if (segT > 0.55) {
+        } else if (segT > 0.35) {
           // Commit cleanly to side based on lane position
           this.branchKey = (this.analogTarget ?? this.lane) < 0 ? 'LEFT' : 'RIGHT';
           events.branchSelected = this.branchKey;
         }
       }
-      const t = Math.max(0, Math.min(1, (segT - .55) / .45));
+      const t = Math.max(0, Math.min(1, (segT - .35) / .65));
       const blend = t*t*(3-2*t);
       this.branchCenterX = world.getCorridorCenterX(this.branchKey) * blend;
     } else if (seg.kind === SegmentKind.BRANCH) {
