@@ -67,3 +67,8 @@
     animation: none;
   }
 }
+
+/* CyberCyan interface: crisp instrument panels, no costly blur filters. */
+button { border-radius: 0 !important; letter-spacing: .055em; }
+button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+.font-display { letter-spacing: .09em; }
