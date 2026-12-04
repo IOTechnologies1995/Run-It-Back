@@ -263,6 +263,24 @@ export class TemporalSystem {
    * Advances The Echo along the recorded player timeline.
    * Returns true if physical contact triggers a Temporal Paradox.
    */
+  public onSurge(before: PlayerSnapshot, after: PlayerSnapshot): void {
+    if (!this.echo.active) return;
+    this.echo.graceTimer = Math.max(this.echo.graceTimer, 1.5);
+    // Keep the Echo physically behind instead of replaying the player's teleport.
+    const distance = Math.max(0, this.echo.z - after.z);
+    const frames = Math.ceil(distance / Math.max(1, before.baseSpeed) * WORLD_CONSTANTS.TIMELINE_SAMPLE_RATE);
+    const start = {...before, x: this.echo.x, y: this.echo.y, z: this.echo.z,
+      lane: this.echo.lane, branchKey: this.echo.branchKey};
+    this.echoClip = Array.from({length: Math.max(2, frames + 1)}, (_, i) => {
+      const t = i / Math.max(1, frames);
+      return {...start, z: start.z + (after.z - start.z) * t,
+        x: start.x + (after.x - start.x) * t, y: 0};
+    });
+    this.echoClipCursor = 0;
+    this.echoFollowLive = false;
+    this.echo.distanceDelta = distance;
+  }
+
   public updateEcho(dt: number, player: PlayerSnapshot): boolean {
     if (!this.echo.active) return false;
 
