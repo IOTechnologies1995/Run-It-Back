@@ -379,7 +379,7 @@ export class RunItBackEngine {
 
   public returnToMenu(): void {
     this.audio.stopAmbience();
-    this.audio.setMusic(0,0);
+    this.audio.setMusic(0,0,true);
     this.input.cancelPendingTap();
     this.state = GameState.MENU;
     this.menuCruiseZ = this.physics.z;
@@ -735,7 +735,7 @@ export class RunItBackEngine {
   private activateAudio = ():void => { if(this.state===GameState.MENU)this.audio.unlock(); };
 
   private stepMenuShowcase(dt: number): void {
-    this.audio.setMusic(0,0);
+    this.audio.setMusic(0,0,true);
     this.menuCruiseZ -= 11 * dt;
     this.worldPool.syncWindow(this.menuCruiseZ, this.world, this.elapsedTime);
 
