@@ -198,7 +198,7 @@ export class WorldVisualPool {
         const c = segVis.coins[i];
         if (!c.mesh.visible) continue;
         c.mesh.rotation.y = rotY + i * 0.5;
-        c.mesh.children[0].position.y = bob;
+        for (const child of c.mesh.children) child.position.y = bob;
       }
     }
   }
@@ -234,6 +234,13 @@ export class WorldVisualPool {
       m.castShadow = false;
       group.add(m);
       deckPieces.push(m);
+      if (geo === this.cyanRailGeo && this.quality !== GraphicsQuality.LOW) {
+        const halo = this.deckMeshPool.acquire();
+        halo.geometry = geo; halo.material = this.mats.railHalo;
+        halo.position.copy(m.position); halo.rotation.set(0,0,0);
+        halo.scale.set(3.5,2.5,scaleZ); halo.receiveShadow=false; halo.castShadow=false;
+        group.add(halo); deckPieces.push(halo);
+      }
       return m;
     };
 
