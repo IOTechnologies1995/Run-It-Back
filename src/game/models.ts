@@ -396,27 +396,43 @@ export function createSceneryArch(mats: MaterialLibrary, spanWidth: number): THR
   const group = new THREE.Group();
   const half = spanWidth * .5;
   const len = WORLD_CONSTANTS.SEGMENT_LENGTH;
-  const box = (w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material) => {
+  const box = (w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material,parent=group) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-    mesh.position.set(x,y,z); group.add(mesh); return mesh;
+    mesh.position.set(x,y,z); parent.add(mesh); return mesh;
   };
-  // Continuous architectural envelope, entirely outside the playable corridor.
-  // Open overhead volume: keep the chamber silhouette out of the gameplay view.
-  box(spanWidth+1,.4,len,0,-4.8,0,mats.sceneryMetal);
+  // All decorative architecture stays beyond the collision corridor.
   for (const side of [-1,1]) {
-    box(.5,13,len,side*(half+1.8),4,0,mats.sceneryMetal);
-    box(.12,.18,len,side*(half+1.5),5.7,0,mats.cyanGlow);
-    box(.65,10,.55,side*(half+1.35),4,0,mats.deckMetalTrim);
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(4,2),mats.facilityPanel);
-    panel.rotation.y = -side*Math.PI/2;
-    panel.position.set(side*(half+1.48),2.7,3); group.add(panel);
-    box(.65,1.1,3.5,side*(half-.55),.55,-5,mats.sceneryMetal);
-    box(.08,.22,2.8,side*(half-.9),1.05,-5,mats.sceneryAccent);
+    const x=side*(half+5);
+    box(1,19,len,x+side*3,7,0,mats.sceneryMetal);
+    box(6,.4,len,x,-2.6,0,mats.deckMetalTrim);
+    box(.24,.22,len,x-side*2.9,-2.3,0,mats.cyanGlow);
+    box(.7,18,.8,x,6,0,mats.deckMetalTrim);
+    box(.13,16,.14,x-side*.4,6,0,mats.cyanGlow);
+    box(5,.5,len,x,7.5,0,mats.sceneryMetal);
+    box(.16,.18,len,x-side*2.5,7.2,0,mats.cyanGlow);
   }
-  box(spanWidth*.65,.12,.5,0,15.19,0,mats.cyanGlow);
-  // A separate decorative anomaly can be revealed in later sectors.
-  const anomaly = new THREE.Mesh(new THREE.DodecahedronGeometry(.65,0),mats.purpleAnchorCore);
-  anomaly.name='fracture'; anomaly.position.set(half-1.2,4.8,-4);
-  anomaly.rotation.set(.6,.9,.4); group.add(anomaly);
+  const lab=new THREE.Group(); lab.name='laboratory'; group.add(lab);
+  const reactor=new THREE.Group(); reactor.name='reactor'; group.add(reactor);
+  for(const side of [-1,1]){
+    const x=side*(half+4.5);
+    box(4,.35,12,x,1,0,mats.deckMetalTrim,lab);
+    box(4,.25,12,x,5.5,0,mats.deckMetalTrim,lab);
+    box(.12,.12,12,x-side*2,5.25,0,mats.cyanGlow,lab);
+    for(const z of [-5,0,5]){
+      box(.25,4.5,.25,x-side*2,3.3,z,mats.deckMetalTrim,lab);
+      box(1.8,.9,2,x,1.65,z,mats.sceneryMetal,lab);
+      const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.2),mats.facilityPanel);
+      screen.rotation.y=-side*Math.PI/2;screen.position.set(x-side*.95,2.7,z);lab.add(screen);
+    }
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,12,16),mats.purpleAnchorCore);
+    core.position.set(x,5,0);reactor.add(core);
+    for(const y of [0,4,8,11]){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.65,.12,6,32),mats.cyanGlow);
+      ring.rotation.x=Math.PI/2;ring.position.set(x,y,0);reactor.add(ring);
+    }
+    box(3,.5,3,x,-1,0,mats.deckMetalTrim,reactor);
+  }
+  const fracture=new THREE.Mesh(new THREE.DodecahedronGeometry(.65,0),mats.purpleAnchorCore);
+  fracture.name='fracture';fracture.position.set(half+2,4.8,-4);group.add(fracture);
   return group;
 }
