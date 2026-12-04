@@ -1,8 +1,4 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SoundEngine } from './audio';
 import { InputController } from './input';
@@ -66,9 +62,6 @@ export class RunItBackEngine {
 
   private isSoftwareGl: boolean;
   private renderer: THREE.WebGLRenderer;
-  private composer?: EffectComposer;
-  private bloom?: UnrealBloomPass;
-  private outputPass?: OutputPass;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private envTexture: THREE.Texture;
@@ -305,16 +298,7 @@ export class RunItBackEngine {
       !this.isSoftwareGl && next.graphicsQuality === GraphicsQuality.HIGH;
     this.renderer.shadowMap.enabled = shadowsOn;
     this.keyLight.castShadow = shadowsOn;
-    if (shadowsOn && !this.composer) {
-      this.composer = new EffectComposer(this.renderer);
-      this.composer.addPass(new RenderPass(this.scene,this.camera));
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(1,1),.22,.15,1.4);
-      this.composer.addPass(this.bloom);
-      this.outputPass = new OutputPass(); this.composer.addPass(this.outputPass);
-    }
-    if(this.bloom) this.bloom.strength = next.bloomIntensity;
-    this.composer?.setPixelRatio(1);
-    this.composer?.setSize(Math.max(1,this.container.clientWidth),Math.max(1,this.container.clientHeight));
+    // Safeguard diagnostic: direct rendering only, no postprocessing.
   }
 
   public refreshHighScores(scores: HighScoreData): void {
@@ -478,13 +462,13 @@ export class RunItBackEngine {
     this.worldPool.syncWindow(z,this.world,this.elapsedTime);
     this.temporalLight.color.set('#22d3ee');
     this.temporalLight.position.set(x,y+2,z);
-    this.temporalLight.intensity = 9 * pulse;
-    this.camera.fov = this.computeBaseFov(this.container.clientWidth,this.container.clientHeight) + 24*pulse;
+    this.temporalLight.intensity = (this.settings.reducedEffects ? 0 : 2) * pulse;
+    this.camera.fov = this.computeBaseFov(this.container.clientWidth,this.container.clientHeight) + (this.settings.reducedEffects ? 0 : 12)*pulse;
     this.camera.updateProjectionMatrix();
-    this.camera.position.set(x,y+3.3,z+7.2-2*pulse);
+    this.camera.position.set(x,y+3.3,z+7.2-(this.settings.reducedEffects ? 0 : 2)*pulse);
     _camTarget.set(x,y+1.4,z-12);
     this.camera.lookAt(_camTarget);
-    this.spawnBurst(x,y+1,z,this.cyanPartMat,3,8);
+    if (!this.settings.reducedEffects) this.spawnBurst(x,y+1,z,this.cyanPartMat,3,8);
     this.updateParticles(dt);
     this.surgeFlash = pulse;
     this.emitHud();
@@ -501,7 +485,7 @@ export class RunItBackEngine {
         this.temporalLight.color.set('#a855f7');
         this.temporalLight.intensity = 0;
         this.state = GameState.PLAYING;
-        this.spawnBurst(this.physics.x,1,z,this.cyanPartMat,24,8);
+        if (!this.settings.reducedEffects) this.spawnBurst(this.physics.x,1,z,this.cyanPartMat,24,8);
         this.emitHud();
     }
   }
@@ -683,8 +667,7 @@ export class RunItBackEngine {
       this.updateCameraGameOver(dt);
     }
 
-    if (this.composer && this.settings.graphicsQuality === GraphicsQuality.HIGH && !this.isSoftwareGl) this.composer.render();
-    else this.renderer.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.camera);
     this.scheduleNextFrame();
   };
 
@@ -900,20 +883,20 @@ export class RunItBackEngine {
 
     // Dramatic purple temporal light + widened FOV warp
     this.temporalLight.position.set(curX, curY + 2.2, curZ + 2);
-    this.temporalLight.intensity = 6.5 * Math.sin(t * Math.PI);
+    this.temporalLight.intensity = (this.settings.reducedEffects ? 0 : 2) * Math.sin(t * Math.PI);
 
     const baseFov = this.computeBaseFov(
       this.container.clientWidth,
       this.container.clientHeight
     );
-    this.camera.fov = baseFov + Math.sin(t * Math.PI) * 18;
+    this.camera.fov = baseFov + Math.sin(t * Math.PI) * (this.settings.reducedEffects ? 0 : 9);
     this.camera.updateProjectionMatrix();
 
-    this.camera.position.set(curX, curY + 3.3, curZ + 7.2 + Math.sin(t * Math.PI) * 3.5);
+    this.camera.position.set(curX, curY + 3.3, curZ + 7.2 + Math.sin(t * Math.PI) * (this.settings.reducedEffects ? 0 : 3.5));
     _camTarget.set(curX, curY + 1.4, curZ - 12);
     this.camera.lookAt(_camTarget);
 
-    this.spawnBurst(curX, curY + 1.0, curZ, this.purplePartMat, 2, 5);
+    if (!this.settings.reducedEffects) this.spawnBurst(curX, curY + 1.0, curZ, this.purplePartMat, 2, 5);
     this.updateParticles(dt);
     this.animateBeacons(dt);
 
@@ -943,7 +926,7 @@ export class RunItBackEngine {
     const speedRatio =
       (this.physics.speed - WORLD_CONSTANTS.PLAYER_START_SPEED) /
       (WORLD_CONSTANTS.PLAYER_MAX_SPEED - WORLD_CONSTANTS.PLAYER_START_SPEED);
-    const targetFov = baseFov + Math.max(0, speedRatio) * 9;
+    const targetFov = baseFov + Math.max(0, speedRatio) * (this.settings.reducedEffects ? 0 : 9);
     this.camera.fov = THREE.MathUtils.damp(this.camera.fov, targetFov, 5, dt);
     this.camera.updateProjectionMatrix();
 
@@ -955,7 +938,7 @@ export class RunItBackEngine {
     this.camera.position.y = THREE.MathUtils.damp(this.camera.position.y, desiredY, 8, dt);
     this.camera.position.z = desiredZ;
 
-    if (this.cameraShake > 0.001) {
+    if (!this.settings.reducedEffects && this.cameraShake > 0.001) {
       this.camera.position.x += (Math.random() - 0.5) * this.cameraShake;
       this.camera.position.y += (Math.random() - 0.5) * this.cameraShake;
       this.cameraShake = THREE.MathUtils.damp(this.cameraShake, 0, 9, dt);
@@ -1057,7 +1040,6 @@ export class RunItBackEngine {
     this.camera.fov = this.computeBaseFov(w, h);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
-    this.composer?.setSize(w,h);
   };
 
   private handleVisibilityChange = (): void => {
@@ -1111,7 +1093,6 @@ export class RunItBackEngine {
     this.purplePartMat.dispose();
     this.amberPartMat.dispose();
     this.redPartMat.dispose();
-    this.bloom?.dispose(); this.outputPass?.dispose(); this.composer?.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement === this.container) {
       this.container.removeChild(this.renderer.domElement);
