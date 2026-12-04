@@ -46,7 +46,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 7.6
+          Run It Back - Alpha 8.1
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -443,6 +443,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </button>
           </div>
 
+          <div className="flex flex-col gap-2">
+            <label htmlFor="music-volume">Music volume: {Math.round(settings.musicVolume*100)}%</label>
+            <input id="music-volume" type="range" min={0} max={100} value={Math.round(settings.musicVolume*100)} onChange={e=>onUpdateSettings({...settings,musicVolume:Number(e.target.value)/100})}/>
+          </div>
           {settings.soundEnabled && (
             <div className="flex items-center gap-3">
               <span className="text-xs text-slate-400 w-14">Volume</span>
@@ -650,7 +654,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 7.6
+            Run It Back - Alpha 8.1
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
