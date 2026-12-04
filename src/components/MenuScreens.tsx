@@ -43,7 +43,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
       />
 
       {/* Top Brand Header */}
-      <div className="pt-6 sm:pt-10 text-center max-w-md mx-auto w-full">
+      <div className="holo-pane p-5 mt-5 text-center max-w-md mx-auto w-full">
         <p className="text-xs font-medium tracking-widest uppercase text-cyan-400 mb-2">
           IO TechTronics
         </p>
@@ -51,7 +51,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 5.1
+          Run It Back - Alpha 5.2
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -80,14 +80,14 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           className="w-full min-h-[54px] px-6 py-3.5 rounded-none bg-cyan-400 hover:bg-cyan-300 active:scale-[0.98] text-slate-950 font-display font-bold text-base tracking-wider flex items-center justify-center gap-2.5 transition-transform shadow-lg shadow-cyan-950/50 cursor-pointer"
         >
           <Play className="w-5 h-5 fill-slate-950" />
-          <span>Play</span>
+          <span>INITIATE RUN</span>
         </button>
 
         <div className="grid grid-cols-3 gap-2.5">
           <button
             type="button"
             onClick={() => onOpenModal('SETTINGS')}
-            className="min-h-[48px] px-3 py-2.5 rounded-none bg-[#0c1324]/92 border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[48px] px-3 py-2.5 rounded-none holo-pane border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
           >
             <Settings className="w-4 h-4 text-cyan-400" />
             <span className="whitespace-nowrap">Settings</span>
@@ -96,7 +96,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal('HOW_TO_PLAY')}
-            className="min-h-[48px] px-3 py-2.5 rounded-none bg-[#0c1324]/92 border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[48px] px-3 py-2.5 rounded-none holo-pane border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
           >
             <HelpCircle className="w-4 h-4 text-purple-400" />
             <span className="whitespace-nowrap">How to Play</span>
@@ -105,7 +105,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal('ABOUT')}
-            className="min-h-[48px] px-3 py-2.5 rounded-none bg-[#0c1324]/92 border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[48px] px-3 py-2.5 rounded-none holo-pane border border-cyan-500/40 hover:border-cyan-500/50 text-slate-200 text-xs font-medium flex flex-col items-center justify-center gap-1 active:scale-95 transition-transform cursor-pointer"
           >
             <Info className="w-4 h-4 text-amber-400" />
             <span className="whitespace-nowrap">About</span>
@@ -137,7 +137,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 z-30 bg-[#050812]/82 flex items-center justify-center p-5 pointer-events-auto">
-      <div className="w-full max-w-sm rounded-none bg-[#071820] border border-cyan-500/40 p-6 flex flex-col gap-5">
+      <div className="w-full max-w-sm rounded-none holo-pane border border-cyan-500/40 p-6 flex flex-col gap-5">
         <div className="text-center">
           <h2 className="font-display text-2xl font-bold text-slate-50">
             Paused
@@ -161,7 +161,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
           <button
             type="button"
             onClick={onRestart}
-            className="w-full min-h-[46px] px-5 py-2.5 rounded-none bg-[#131d34] hover:bg-[#1a2744] border border-cyan-500/40 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-none holo-pane hover:bg-[#1a2744] border border-cyan-500/40 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 text-cyan-400" />
             <span>Restart Run</span>
@@ -170,7 +170,7 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="w-full min-h-[46px] px-5 py-2.5 rounded-none bg-[#131d34] hover:bg-[#1a2744] border border-cyan-500/40 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-none holo-pane hover:bg-[#1a2744] border border-cyan-500/40 text-slate-100 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             <Settings className="w-4 h-4 text-slate-300" />
             <span>Settings</span>
@@ -217,7 +217,7 @@ function describeDeathCause(cause: DeathCause): {
     default:
       return {
         title: 'Major Hazard Impact',
-        detail: 'Collided with a lethal security bulkhead or overhead laser gate.',
+        detail: 'Collided with a lethal temporal ripple.',
         accentClass: 'text-rose-400',
       };
   }
@@ -232,7 +232,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
 
   return (
     <div className="fixed inset-0 z-30 bg-[#050812]/84 flex items-center justify-center p-5 pointer-events-auto">
-      <div className="w-full max-w-sm rounded-none bg-[#071820] border border-cyan-500/40 p-6 flex flex-col gap-5">
+      <div className="w-full max-w-sm rounded-none holo-pane border border-cyan-500/40 p-6 flex flex-col gap-5">
         <div className="text-center">
           <p className={`text-xs font-semibold uppercase tracking-wider ${cause.accentClass}`}>
             Run Ended
@@ -269,7 +269,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
           </div>
 
           <div>
-            <div className="text-xs text-slate-400">Gold Points</div>
+            <div className="text-xs text-slate-400">Tachyons</div>
             <div className="mt-0.5 font-mono-tabular text-base font-semibold text-slate-100">
               {hud.coinsCollected}
             </div>
@@ -296,7 +296,7 @@ export const GameOverOverlay: React.FC<GameOverOverlayProps> = ({
           <button
             type="button"
             onClick={onMainMenu}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-none bg-[#131d34] hover:bg-[#1a2744] border border-cyan-500/40 text-slate-200 font-medium text-sm cursor-pointer"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-none holo-pane hover:bg-[#1a2744] border border-cyan-500/40 text-slate-200 font-medium text-sm cursor-pointer"
           >
             Main Menu
           </button>
@@ -323,7 +323,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 bg-[#050812]/88 flex items-center justify-center p-4 pointer-events-auto">
-      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-none bg-[#071820] border border-cyan-500/40 p-5 flex flex-col gap-5">
+      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-none holo-pane border border-cyan-500/40 p-5 flex flex-col gap-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-slate-50">
             Settings
@@ -536,7 +536,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
 }) => {
   return (
     <div className="fixed inset-0 z-40 bg-[#050812]/88 flex items-center justify-center p-4 pointer-events-auto">
-      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-none bg-[#071820] border border-cyan-500/40 p-5 flex flex-col gap-4">
+      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-none holo-pane border border-cyan-500/40 p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-slate-50">
             How to Play
@@ -566,7 +566,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
               Rolling Temporal Anchors (ANCHOR A & ANCHOR B)
             </h3>
             <p className="text-xs text-slate-300">
-              Tap the gameplay screen (or press E / Shift) to drop Point A. Tap again to set Point B and immediately rewind back to Point A, restoring your exact position and movement state. Setting another anchor replaces the oldest anchor and rewinds you to the preceding anchor. World layouts stay identical, and previously collected gold points cannot be collected twice.
+              Tap the gameplay screen (or press E / Shift) to drop Point A. Tap again to set Point B and immediately rewind back to Point A, restoring your exact position and movement state. Setting another anchor replaces the oldest anchor and rewinds you to the preceding anchor. World layouts stay identical, and previously collected Tachyons cannot be collected twice.
             </p>
           </div>
 
@@ -581,7 +581,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
 
           <div className="border-t border-slate-800 pt-3">
             <h3 className="text-xs font-semibold text-cyan-400">Temporal Surge</h3>
-            <p>Collect 75 temporal fragments, then double tap (Q on keyboard) to leap forward through time. Your score remains intact. The Echo survives.</p>
+            <p>Collect 75 Tachyons, then double tap (Q on keyboard) to leap forward through time. Your score remains intact. The Echo survives.</p>
           </div>
           <div className="border-t border-slate-800 pt-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
@@ -622,7 +622,7 @@ export const AboutModal: React.FC<{
 }> = ({ highScores, onClose }) => {
   return (
     <div className="fixed inset-0 z-40 bg-[#050812]/88 flex items-center justify-center p-4 pointer-events-auto">
-      <div className="w-full max-w-md rounded-none bg-[#071820] border border-cyan-500/40 p-5 flex flex-col gap-4">
+      <div className="w-full max-w-md rounded-none holo-pane border border-cyan-500/40 p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-slate-50">
             About
@@ -639,7 +639,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 5.1
+            Run It Back - Alpha 5.2
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
