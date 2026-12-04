@@ -96,6 +96,7 @@ export class TemporalSystem {
       if (this.liveTimeline.length > WORLD_CONSTANTS.MAX_TIMELINE_FRAMES) {
         const dropCount = this.liveTimeline.length - WORLD_CONSTANTS.MAX_TIMELINE_FRAMES;
         this.liveTimeline.splice(0, dropCount);
+        if(this.echoFollowLive)this.echoClipCursor=Math.max(0,this.echoClipCursor-dropCount);
         if (this.anchorA) {
           this.anchorA.timelineIndex = Math.max(0, this.anchorA.timelineIndex - dropCount);
         }
@@ -342,7 +343,7 @@ export class TemporalSystem {
   ): void {
     const idx0 = Math.max(0, Math.min(frames.length - 1, Math.floor(cursor)));
     const idx1 = Math.min(frames.length - 1, idx0 + 1);
-    const alpha = cursor - idx0;
+    const alpha = Math.max(0,Math.min(1,cursor - idx0));
     const f0 = frames[idx0];
     const f1 = frames[idx1];
 
