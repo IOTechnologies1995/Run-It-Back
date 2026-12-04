@@ -361,123 +361,43 @@ export function createAnchorBeacon(
 /**
  * Multi-part procedural obstacle builders (bottom-center pivoted at y = 0).
  */
-export function createObstacleMesh(
-  kind: ObstacleKind,
-  mats: MaterialLibrary
-): THREE.Group {
+export function createObstacleMesh(kind: ObstacleKind, mats: MaterialLibrary): THREE.Group {
   const group = new THREE.Group();
-  const w = WORLD_CONSTANTS.LANE_WIDTH - 0.32;
-
-  if (kind === ObstacleKind.STUMBLE_BARRIER) {
-    // Low amber caution hurdle (height ~0.85m, jumpable)
-    const stanchionGeo = new THREE.BoxGeometry(0.22, 0.82, 0.34);
-    const leftPost = new THREE.Mesh(stanchionGeo, mats.deckMetalTrim);
-    leftPost.position.set(-w * 0.42, 0.41, 0);
-    leftPost.castShadow = true;
-    group.add(leftPost);
-
-    const rightPost = new THREE.Mesh(stanchionGeo, mats.deckMetalTrim);
-    rightPost.position.set(w * 0.42, 0.41, 0);
-    rightPost.castShadow = true;
-    group.add(rightPost);
-
-    const bar = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.38, 0.28),
-      mats.stumbleBody
-    );
-    bar.position.set(0, 0.62, 0);
-    bar.castShadow = true;
-    group.add(bar);
-
-    const topStrip = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.94, 0.09, 0.32),
-      mats.stumbleGlow
-    );
-    topStrip.position.set(0, 0.84, 0);
-    group.add(topStrip);
-  } else if (kind === ObstacleKind.OVERHEAD_GATE) {
-    // Slide-under gate: twin pillars + overhead crimson plasma beam (clearance 1.2m)
-    const pillarGeo = new THREE.BoxGeometry(0.24, 2.7, 0.34);
-    const leftP = new THREE.Mesh(pillarGeo, mats.deckMetalTrim);
-    leftP.position.set(-w * 0.46, 1.35, 0);
-    leftP.castShadow = true;
-    group.add(leftP);
-
-    const rightP = new THREE.Mesh(pillarGeo, mats.deckMetalTrim);
-    rightP.position.set(w * 0.46, 1.35, 0);
-    rightP.castShadow = true;
-    group.add(rightP);
-
-    const header = new THREE.Mesh(
-      new THREE.BoxGeometry(w + 0.1, 0.95, 0.44),
-      mats.hazardBody
-    );
-    header.position.set(0, 2.22, 0);
-    header.castShadow = true;
-    group.add(header);
-
-    // Glowing crimson lower barrier bar at y = 1.48 (forces slide!)
-    const laserBar = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.9, 0.16, 0.18),
-      mats.hazardLaser
-    );
-    laserBar.position.set(0, 1.46, 0);
-    group.add(laserBar);
-  } else {
-    // MAJOR_HAZARD: Full-height armored crimson security bulkhead
-    const mainWall = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 2.45, 0.72),
-      mats.hazardBody
-    );
-    mainWall.position.set(0, 1.225, 0);
-    mainWall.castShadow = true;
-    group.add(mainWall);
-
-    const sideFrameGeo = new THREE.BoxGeometry(0.2, 2.6, 0.86);
-    const leftFrame = new THREE.Mesh(sideFrameGeo, mats.deckMetalTrim);
-    leftFrame.position.set(-w * 0.46, 1.3, 0);
-    group.add(leftFrame);
-
-    const rightFrame = new THREE.Mesh(sideFrameGeo, mats.deckMetalTrim);
-    rightFrame.position.set(w * 0.46, 1.3, 0);
-    group.add(rightFrame);
-
-    const core = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.65, 0.24, 0.78),
-      mats.hazardLaser
-    );
-    core.position.set(0, 1.45, 0);
-    group.add(core);
-
-    const core2 = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.65, 0.18, 0.78),
-      mats.hazardLaser
-    );
-    core2.position.set(0, 0.72, 0);
-    group.add(core2);
+  const w = WORLD_CONSTANTS.LANE_WIDTH - .32;
+  const low = kind === ObstacleKind.STUMBLE_BARRIER;
+  const overhead = kind === ObstacleKind.OVERHEAD_GATE;
+  const height = low ? .85 : overhead ? 1.05 : 2.45;
+  const center = low ? .425 : overhead ? 2 : 1.225;
+  const mat = low ? mats.stumbleGlow : mats.hazardLaser;
+  // Open concentric wavefronts preserve the hazard's vertical silhouette.
+  for(let i=0;i<3;i++){
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1,.035,5,32),mat);
+    const scale = 1-i*.24;
+    ring.scale.set(w*.49*scale,height*.49*scale,1);
+    ring.position.set(0,center,i*.08); group.add(ring);
   }
-
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(w,.065,.09),mat);
+  edge.position.set(0,overhead?1.46:height,0); group.add(edge);
   return group;
 }
 
-/**
- * Multi-part brushed-gold collectible energy node.
- */
 export function createCollectibleMesh(mats: MaterialLibrary): THREE.Group {
   const g = new THREE.Group();
   const core = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.32, 0),
+    new THREE.SphereGeometry(0.30, 12, 8),
     mats.goldCore
   );
   g.add(core);
 
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.46, 0.045, 6, 18),
+    new THREE.TorusGeometry(0.40, 0.018, 5, 24),
     mats.goldRing
   );
   ring.rotation.x = Math.PI / 3;
   g.add(ring);
-
+  const corona = new THREE.Mesh(new THREE.IcosahedronGeometry(.39,0),mats.goldRing);
+  corona.scale.set(.16,1,.16); g.add(corona);
+  const ray = corona.clone(); ray.rotation.z = Math.PI/2; g.add(ray);
   return g;
 }
 
