@@ -286,6 +286,7 @@ export class RunItBackEngine {
     this.settings = { ...next };
     this.audio.configure(next.soundEnabled, next.soundVolume);
     this.audio.configureMusic(next.musicVolume);
+    this.audio.configureMixer(next.masterVolume,next.ambienceVolume,next.echoVolume);
     this.input.setSensitivity(next.swipeSensitivity);
     this.input.configureMotion(next.motionEnabled,next.motionSensitivity,next.motionDeadZone);
     this.worldPool.setQuality(next.graphicsQuality);
