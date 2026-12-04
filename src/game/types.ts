@@ -133,6 +133,7 @@ export interface GameSettings {
   graphicsQuality: GraphicsQuality;
   bloomIntensity: number;
   reducedEffects: boolean;
+  perspective: 'FIRST' | 'THIRD';
   storyEveryRun: boolean;
   soundEnabled: boolean;
   soundVolume: number; // 0..1
