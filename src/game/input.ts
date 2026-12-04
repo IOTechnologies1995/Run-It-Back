@@ -21,7 +21,7 @@ export class InputController {
   private lastSensor=0;
 
   private handleOrientation=(e:DeviceOrientationEvent):void=>{
-    if(!this.motionEnabled || e.gamma===null || !Number.isFinite(e.gamma))return;
+    if(document.hidden || !this.motionEnabled || e.gamma===null || !Number.isFinite(e.gamma))return;
     const angle=e.gamma;
     const now=performance.now();
     if(this.neutral===null || now-this.lastSensor>1000){this.neutral=angle;this.filtered=0;}
