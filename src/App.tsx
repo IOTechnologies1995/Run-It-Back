@@ -149,7 +149,7 @@ export default function App() {
     hud.state === GameState.PAUSED;
 
   return (
-    <main className="relative w-screen h-[100dvh] overflow-hidden bg-[#060a14]">
+    <main data-reduced-effects={settings.reducedEffects} className="relative w-screen h-[100dvh] overflow-hidden bg-[#060a14]">
       {/* Isolated WebGL Viewport Container */}
       <div
         ref={canvasMountRef}
@@ -161,6 +161,7 @@ export default function App() {
       {showInGameHud && (
         <GameHud
           hud={hud}
+          reducedEffects={settings.reducedEffects}
           onPause={handlePause}
         />
       )}
