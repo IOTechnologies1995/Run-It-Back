@@ -4,6 +4,7 @@ export interface MaterialLibrary {
   facilityPanel: THREE.MeshStandardMaterial;
   plasmaHalo: THREE.ShaderMaterial;
   rippleWave: THREE.ShaderMaterial;
+  railHalo: THREE.MeshBasicMaterial;
   deckMain: THREE.MeshStandardMaterial;
   deckFork: THREE.MeshStandardMaterial;
   deckMetalTrim: THREE.MeshStandardMaterial;
@@ -36,7 +37,7 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
   const ctx = canvas.getContext('2d')!;
 
   // Dark metallic brushed base
-  ctx.fillStyle = '#09304c';
+  ctx.fillStyle = '#061a30';
   ctx.fillRect(0, 0, 512, 512);
 
   // Brushed directional grain
@@ -51,8 +52,8 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
   }
 
   // Metallic plate seams
-  ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(40, 180, 230, 0.35)';
+  ctx.lineWidth = 2;
   for (let y = 0; y < 512; y += 64) {
     ctx.beginPath();
     ctx.moveTo(0, y);
@@ -97,13 +98,13 @@ function createDeckTexture(isFork: boolean, maxAniso: number): THREE.CanvasTextu
     }
   } else {
     ctx.strokeStyle = 'rgba(255, 225, 75, 0.85)';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 10;
     for (let row = 0; row < 4; row++) {
       const cy = 64 + row * 128;
       ctx.beginPath();
-      ctx.moveTo(228, cy + 16);
+      ctx.moveTo(210, cy + 20);
       ctx.lineTo(256, cy - 10);
-      ctx.lineTo(284, cy + 16);
+      ctx.lineTo(302, cy + 20);
       ctx.stroke();
     }
   }
@@ -204,19 +205,16 @@ export function createMaterialLibrary(
   ];
 
   const deckMain = new THREE.MeshStandardMaterial({
-    map: deckTex,
-    transparent: true, opacity: .57, emissive: new THREE.Color('#092c55'), emissiveIntensity: .35,
-    metalness: 0.72,
-    roughness: 0.65,
+    map: deckTex, emissiveMap: deckTex,
+    transparent: true, opacity: .78, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .85,
+    metalness: .35, roughness: .13,
   });
 
   const deckFork = new THREE.MeshStandardMaterial({
-    map: forkTex,
-    transparent: true, opacity: .64,
-    metalness: 0.68,
-    roughness: 0.32,
-    emissive: new THREE.Color('#083344'),
-    emissiveIntensity: 0.35,
+    map: forkTex, emissiveMap: forkTex,
+    transparent: true, opacity: .78,
+    metalness: .35, roughness: .13,
+    emissive: new THREE.Color('#ffffff'), emissiveIntensity: .85,
   });
 
   const deckMetalTrim = new THREE.MeshStandardMaterial({
@@ -351,9 +349,9 @@ export function createMaterialLibrary(
   });
 
   const sceneryMetal = new THREE.MeshStandardMaterial({
-    color: '#080f1a',
-    metalness: 0.82,
-    roughness: 0.38,
+    color: '#030811',
+    metalness: .15,
+    roughness: .75,
   });
 
   const sceneryAccent = new THREE.MeshStandardMaterial({
@@ -383,7 +381,9 @@ export function createMaterialLibrary(
     vertexShader:`varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`uniform float time;varying vec2 p;void main(){float r=length(p);float wave=pow(.5+.5*sin(r*26.-time*7.+sin(p.y*8.+time)*1.2),7.);float edge=1.-smoothstep(.82,1.,r);gl_FragColor=vec4(1.,.13,.3,(.08+wave*.65)*edge);}`
   });
+  const railHalo = new THREE.MeshBasicMaterial({color:'#13bfff',transparent:true,opacity:.12,depthWrite:false,blending:THREE.AdditiveBlending});
   const allMaterials: THREE.Material[] = [
+    railHalo,
     plasmaHalo,rippleWave,
     facilityPanel,
     deckMain,
@@ -411,6 +411,7 @@ export function createMaterialLibrary(
   ];
 
   return {
+    railHalo,
     plasmaHalo,rippleWave,
     facilityPanel,
     deckMain,
