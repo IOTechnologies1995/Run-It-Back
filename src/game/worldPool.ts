@@ -180,14 +180,7 @@ export class WorldVisualPool {
       }
     }
 
-    for (const seg of this.activeSegments.values()) {
-      for (const obstacle of seg.obstacles) {
-        for(let i=0;i<3;i++) {
-          const ring=obstacle.mesh.children[i];
-          if(ring) ring.position.z = i*.08 + Math.sin(elapsedTime*5+i)*.07;
-        }
-      }
-    }
+    this.mats.rippleStumble.uniforms.time.value = elapsedTime;
     this.mats.plasmaHalo.uniforms.time.value = elapsedTime;
     this.mats.rippleWave.uniforms.time.value = elapsedTime;
     // Animate visible gold collectibles (smooth spin + bob)
