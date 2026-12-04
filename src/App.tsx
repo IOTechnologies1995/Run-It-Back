@@ -29,7 +29,7 @@ const INITIAL_HUD: HudSnapshot = {
   score: 0,
   highScore: 0,
   distance: 0,
-  speedKmh: 43,
+  speedKmh: 54,
   coinsCollected: 0,
   surgeEnergy: 0,
   surgeFlash: 0,
@@ -66,6 +66,7 @@ export default function App() {
     ...INITIAL_HUD,
     highScore: loadHighScores().bestScore,
   }));
+  const [launch, setLaunch] = useState<number | null>(null);
   const [intro, setIntro] = useState(false);
   const [modal, setModal] = useState<ModalView>('NONE');
 
@@ -91,8 +92,17 @@ export default function App() {
 
   const handlePlay = useCallback(() => {
     setModal('NONE');
-    engineRef.current?.startNewRun();
+    setLaunch(3);
   }, []);
+
+  useEffect(() => {
+    if (launch === null) return;
+    const timer = window.setTimeout(() => {
+      if (launch > 1) setLaunch(launch - 1);
+      else { setLaunch(null); engineRef.current?.startNewRun(); }
+    }, 750);
+    return () => window.clearTimeout(timer);
+  }, [launch]);
 
   const beginMission = () => {
     if (localStorage.getItem('rib-recursion-intro') === 'seen') handlePlay();
@@ -154,7 +164,7 @@ export default function App() {
       )}
 
       {/* Main Menu */}
-      {hud.state === GameState.MENU && modal === 'NONE' && !intro && (
+      {hud.state === GameState.MENU && modal === 'NONE' && !intro && launch === null && (
         <MainMenuOverlay
           highScores={highScores}
           onPlay={beginMission}
@@ -169,10 +179,19 @@ export default function App() {
           <p>Subject 07 remains conscious. Temporal navigation device online.</p>
           <p>The experiment succeeded. Containment did not. The facility is caught in a reconstructing timeline.</p>
           <p className="text-rose-400">Duplicate temporal signature detected. Each rewind leaves an Echo. Contact will collapse your timeline.</p>
-          <p>Recover temporal fragments. Tap to anchor and rewind. Collect 75 fragments and double tap to Surge forward.</p>
+          <p>Recover tachyons. Tap to anchor and rewind. Collect 75 tachyons and double tap to Surge forward.</p>
           <p className="text-xl font-bold">RUN.</p>
         </div>
         <button className="bg-cyan-400 text-slate-950 rounded-none p-4 font-bold" onClick={finishIntro}>Begin escape</button>
+      </div>}
+      {launch !== null && <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#041a30]/80" role="status">
+        <div className="holo-pane p-8 w-[85%] text-center launch-panel">
+          <p className="text-xs tracking-widest text-cyan-300">PROJECT RECURSION // 07</p>
+          <h2 className="font-display text-xl mt-5">TEMPORAL SYNC</h2>
+          <div key={launch} className="launch-digit font-mono text-7xl text-cyan-100 my-6">0{launch}</div>
+          <div className="h-1 bg-cyan-950"><div className="h-full bg-cyan-300 transition-all" style={{width: ((4-launch)/3*100)+'%'}}/></div>
+          <p className="text-xs text-cyan-200 mt-4">ESTABLISHING TIMELINE</p>
+        </div>
       </div>}
       {/* Pause Menu */}
       {hud.state === GameState.PAUSED && modal === 'NONE' && (
