@@ -123,6 +123,7 @@ export class RunItBackEngine {
   private echoTrailAccum = 0;
   private frameId = 0;
   private disposed = false;
+  private lastIdleDraw = 0;
 
   constructor(
     container: HTMLElement,
@@ -648,6 +649,9 @@ export class RunItBackEngine {
     if (this.disposed) return;
 
     const now = performance.now();
+    if(document.hidden){this.lastTickMs=now;this.scheduleNextFrame();return;}
+    if((this.state===GameState.MENU||this.state===GameState.PAUSED||this.state===GameState.GAME_OVER)&&now-this.lastIdleDraw<1000/30){this.scheduleNextFrame();return;}
+    this.lastIdleDraw=now;
     const rawDt = (now - this.lastTickMs) / 1000;
     this.lastTickMs = now;
     // Clamp delta to prevent tunneling after frame hitch or resume
@@ -678,8 +682,8 @@ export class RunItBackEngine {
       const eye = this.physics.isSliding ? .75 : 1.65;
       this.camera.position.set(pos.x, pos.y + eye, pos.z - .18);
       this.camera.lookAt(pos.x, pos.y + eye - .12, pos.z - 20);
-      this.camera.fov = this.computeBaseFov(this.container.clientWidth,this.container.clientHeight);
-      this.camera.updateProjectionMatrix();
+      const fov=this.computeBaseFov(this.container.clientWidth,this.container.clientHeight);
+      if(this.camera.fov!==fov){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
     }
     const playerVisible = this.playerRig.root.visible;
     if (firstPerson) this.playerRig.root.visible = false;
@@ -690,6 +694,7 @@ export class RunItBackEngine {
 
   private scheduleNextFrame(): void {
     if (this.disposed) return;
+    if(document.hidden){this.frameId=window.setTimeout(this.tick,250);return;}
     if (this.isSoftwareGl) {
       this.afterDraw(this.tick);
     } else {
@@ -1073,8 +1078,12 @@ export class RunItBackEngine {
   };
 
   private handleVisibilityChange = (): void => {
-    if (document.hidden && this.state === GameState.PLAYING) {
-      this.pauseGame();
+    if(document.hidden){
+      if(this.state===GameState.PLAYING)this.pauseGame();
+      else this.audio.suspend();
+    }else{
+      this.lastTickMs=performance.now();
+      if(this.state===GameState.SURGING||this.state===GameState.REWINDING)this.audio.unlock();
     }
   };
 
