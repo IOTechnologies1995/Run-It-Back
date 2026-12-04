@@ -308,10 +308,11 @@ export class RunItBackEngine {
     if (shadowsOn && !this.composer) {
       this.composer = new EffectComposer(this.renderer);
       this.composer.addPass(new RenderPass(this.scene,this.camera));
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(1,1),.55,.35,1.1);
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(1,1),.22,.15,1.4);
       this.composer.addPass(this.bloom);
       this.outputPass = new OutputPass(); this.composer.addPass(this.outputPass);
     }
+    if(this.bloom) this.bloom.strength = next.bloomIntensity;
     this.composer?.setPixelRatio(1);
     this.composer?.setSize(Math.max(1,this.container.clientWidth),Math.max(1,this.container.clientHeight));
   }
