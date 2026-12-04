@@ -211,6 +211,36 @@ export function createRunnerRig(
       model.scale.multiplyScalar(scale);
       model.position.set(-((bounds.min.x+bounds.max.x)/2)*scale,-bounds.min.y*scale,-((bounds.min.z+bounds.max.z)/2)*scale);
       model.rotation.y = Math.PI;
+      // Rest-space suit pattern follows the skinned mesh, not world coordinates.
+      model.traverse(obj => {
+        if (!(obj instanceof THREE.Mesh) || obj.name !== 'SuperHero_Male') return;
+        const suit = new THREE.MeshStandardMaterial({color:0x202b35,metalness:.42,roughness:.58});
+        suit.onBeforeCompile = shader => {
+          shader.vertexShader = 'varying vec3 vSuitRest;\n' + shader.vertexShader;
+          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuitRest = position;');
+          shader.fragmentShader = 'varying vec3 vSuitRest;\n' + shader.fragmentShader;
+          shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+            vec3 p = vSuitRest;
+            float x = abs(p.x);
+            float y = p.y;
+            float seam = 1.0-smoothstep(.008,.016,abs(x-.14));
+            float torso = step(.94,y)*(1.0-step(1.48,y))*(1.0-step(.30,x));
+            float leg = step(.10,y)*(1.0-step(.87,y));
+            float arm = step(.34,x)*step(1.20,y)*(1.0-step(1.52,y));
+            float cuff = arm*(1.0-smoothstep(.012,.023,abs(x-.73)));
+            float shoulder = arm*(1.0-smoothstep(.012,.023,abs(x-.38)));
+            float legLine = leg*(1.0-smoothstep(.008,.017,abs(x-.105)));
+            float ring = (1.0-smoothstep(.009,.018,abs(length(vec2(p.x,y-1.29))-.105)))*step(.045,abs(p.z));
+            float circuit = clamp(seam*torso+legLine+cuff+shoulder+ring,0.0,1.0);
+            float panel = step(.12,x)*step(1.02,y)*(1.0-step(1.43,y));
+            diffuseColor.rgb = mix(vec3(.025,.038,.052),vec3(.085,.12,.15),panel);
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.015,.55,.68),circuit);
+          `);
+          shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(.01,.32,.42)*circuit;');
+        };
+        suit.customProgramCacheKey = () => 'subject07-suit-v1';
+        obj.material = suit;
+      });
       // Foundation preview only; animation integration follows in a separate build.
       for (const child of bodyPivot.children) child.visible = false;
       bodyPivot.add(model);
