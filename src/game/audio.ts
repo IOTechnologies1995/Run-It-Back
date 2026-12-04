@@ -4,6 +4,40 @@ const durations:Record<Cue,number>={swipe:.23,jump:.38,slide:.48,coin:.55,anchor
 export class SoundEngine {
  private ctx:AudioContext|null=null;
  private master:GainNode|null=null;
+ private musicVolume=.45;
+ private musicBus:GainNode|null=null;
+ private musicLayers:{source:AudioBufferSourceNode,gain:GainNode}[]=[];
+ private musicBuffers:AudioBuffer[]=[];
+ public configureMusic(volume:number):void{
+  this.musicVolume=Math.max(0,Math.min(1,volume));
+  if(this.musicBus&&this.ctx)this.musicBus.gain.setTargetAtTime(this.musicVolume*.55,this.ctx.currentTime,.15);
+ }
+ private renderMusic(layer:number):AudioBuffer{
+  const rate=16000,beat=.5,seconds=16,n=rate*seconds;
+  const b=this.ctx!.createBuffer(1,n,rate),out=b.getChannelData(0);
+  const roots=[55,55,43.6535,49], intervals=[0,3,7,12,7,3,10,7];
+  for(let i=0;i<n;i++){
+   const t=i/rate,bar=Math.floor(t/4),root=roots[bar],p=t%beat,q=t%.25;
+   const sin=(f:number)=>Math.sin(2*Math.PI*f*t);
+   const env=Math.min(1,p/.018)*Math.exp(-p*7);
+   const fade=Math.min(1,(t%4)/.12,(4-t%4)/.12);
+   let v=0;
+   if(layer===0)v=fade*(sin(root)*.12+sin(root*1.5)*.07+sin(root*2.3784)*.045)*( .8+.2*Math.sin(2*Math.PI*t/4));
+   if(layer===1)v=env*(sin(root)*.19+sin(root*2)*.055)+.18*Math.sin(2*Math.PI*(48*p+5*(1-Math.exp(-p*35))))*Math.exp(-p*19)*Math.min(1,p/.005);
+   if(layer===2){const f=root*4*Math.pow(2,intervals[Math.floor(t/.25)%8]/12);v=(sin(f)*.08+sin(f*2)*.025)*Math.min(1,q/.012)*Math.exp(-q*12);}
+   out[i]=v*Math.min(1,t/.015,(seconds-t)/.015);
+  }return b;
+ }
+ public setMusic(momentum:number,threat:number):void{
+  const c=this.ctx;if(!c||!this.musicBus||c.state!=='running'||this.musicVolume<=.001)return;
+  if(!this.musicLayers.length){
+   if(!this.musicBuffers.length)this.musicBuffers=[0,1,2].map(i=>this.renderMusic(i));
+   const start=c.currentTime+.03;
+   this.musicLayers=this.musicBuffers.map(buffer=>{const source=c.createBufferSource(),gain=c.createGain();source.buffer=buffer;source.loop=true;gain.gain.value=0;source.connect(gain).connect(this.musicBus!);source.start(start);return {source,gain};});
+  }
+  [ .75,Math.max(0,Math.min(1,momentum)),Math.max(0,Math.min(1,threat)) ].forEach((v,i)=>this.musicLayers[i].gain.gain.setTargetAtTime(v,c.currentTime,.35));
+ }
+ private stopMusic():void{for(const {source,gain} of this.musicLayers){try{source.stop();}catch{}source.disconnect();gain.disconnect();}this.musicLayers=[];}
  private enabled=true;
  private volume=.75;
  private buffers=new Map<Cue,AudioBuffer>();
@@ -17,14 +51,15 @@ export class SoundEngine {
   if(!enabled)this.stopAmbience();
  }
  public unlock():void{
-  if(!this.enabled)return;
+  if(!this.enabled&&this.musicVolume<=.001)return;
   try{
    if(!this.ctx){
     const C=window.AudioContext||(window as unknown as {webkitAudioContext:typeof AudioContext}).webkitAudioContext;
     if(!C)return;
-    this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=this.volume;
+    this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=this.enabled?this.volume:0;
     const limiter=this.ctx.createDynamicsCompressor();limiter.threshold.value=-18;limiter.ratio.value=8;
     this.master.connect(limiter).connect(this.ctx.destination);
+    this.musicBus=this.ctx.createGain();this.musicBus.gain.value=this.musicVolume*.55;this.musicBus.connect(limiter);
     for(const key of Object.keys(durations) as Cue[])this.buffers.set(key,this.render(key));
    }
    if(this.ctx.state==='suspended')void this.ctx.resume().catch(()=>{});
@@ -74,7 +109,7 @@ export class SoundEngine {
   if(this.ambient&&this.ctx&&this.ambientGain){const s=this.ambient,g=this.ambientGain,t=this.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.08);s.onended=()=>{s.disconnect();g.disconnect();};try{s.stop(t+.35);}catch{}}
   this.ambient=null;this.ambientGain=null;this.sector=-1;
  }
- public suspend():void{this.stopAmbience();for(const s of this.voices){try{s.stop();}catch{}}if(this.ctx?.state==='running')void this.ctx.suspend().catch(()=>{});}
+ public suspend():void{this.stopMusic();this.stopAmbience();for(const s of this.voices){try{s.stop();}catch{}}if(this.ctx?.state==='running')void this.ctx.suspend().catch(()=>{});}
  public playSwipe():void{this.play('swipe',.6);}
  public playJump():void{this.play('jump',.8);}
  public playSlide():void{this.play('slide',.8);}
@@ -85,5 +120,5 @@ export class SoundEngine {
  public playEchoWarning(threat:number):void{this.play('heart',.4+threat*.45);if(threat>=.5)this.play('heart',.3+threat*.3,.17);}
  public playStumble():void{this.play('stumble');}
  public playGameOver(isParadox:boolean):void{this.stopAmbience();this.play(isParadox?'paradox':'death');}
- public dispose():void{this.stopAmbience();if(this.ctx)void this.ctx.close().catch(()=>{});this.ctx=null;this.master=null;this.buffers.clear();this.voices.clear();}
+ public dispose():void{this.stopMusic();this.musicBuffers=[];this.stopAmbience();if(this.ctx)void this.ctx.close().catch(()=>{});this.ctx=null;this.master=null;this.buffers.clear();this.voices.clear();}
 }
