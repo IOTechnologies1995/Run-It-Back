@@ -6,7 +6,7 @@ import {
   Pause,
   RotateCcw,
 } from 'lucide-react';
-import { GameState, HudSnapshot } from '../game/types';
+import { GameState, HudSnapshot, WORLD_CONSTANTS } from '../game/types';
 
 interface GameHudProps {
   hud: HudSnapshot;
@@ -154,8 +154,13 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
       </div>
 
+      {hud.surgeFlash > 0 && <div className="fixed inset-0 pointer-events-none border-8 border-cyan-300/50" style={{opacity: hud.surgeFlash / 1.5}} />}
       {/* Bottom Ergonomic Thumb-Zone Temporal Control Bar */}
       <div className="safe-pb px-4 w-full max-w-2xl mx-auto">
+        <div className="mb-2 rounded-xl bg-[#080d1a]/90 border border-cyan-500/40 p-2">
+          <div className="flex justify-between text-xs text-cyan-200"><span>{hud.surgeEnergy >= WORLD_CONSTANTS.SURGE_COST ? 'SURGE READY · Double tap' : 'Temporal energy'}</span><span>{hud.surgeEnergy}/{WORLD_CONSTANTS.SURGE_COST}</span></div>
+          <div className="mt-1 h-2 bg-slate-800 rounded overflow-hidden"><div className="h-full bg-cyan-400" style={{width: (100 * hud.surgeEnergy / WORLD_CONSTANTS.SURGE_COST) + '%'}} /></div>
+        </div>
         <div className="flex items-end justify-between gap-3">
           {/* Anchor Status Indicators (Unboxed typography inside compact status panel) */}
           <div className="bg-[#080d1a]/88 border border-purple-500/25 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 min-w-[144px]">
