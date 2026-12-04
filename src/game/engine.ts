@@ -255,6 +255,8 @@ export class RunItBackEngine {
     }
 
     // Lifecycle & WebGL context resilience listeners
+    window.addEventListener('pointerdown', this.activateAudio, {passive:true});
+    window.addEventListener('keydown', this.activateAudio);
     window.addEventListener('resize', this.handleResize);
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
     window.addEventListener('blur', this.handleWindowBlur);
@@ -730,7 +732,10 @@ export class RunItBackEngine {
     this.frameId = window.setTimeout(poll, 5);
   }
 
+  private activateAudio = ():void => { if(this.state===GameState.MENU)this.audio.unlock(); };
+
   private stepMenuShowcase(dt: number): void {
+    this.audio.setMusic(0,0);
     this.menuCruiseZ -= 11 * dt;
     this.worldPool.syncWindow(this.menuCruiseZ, this.world, this.elapsedTime);
 
@@ -1115,6 +1120,8 @@ export class RunItBackEngine {
     this.disposed = true;
     window.cancelAnimationFrame(this.frameId);
     window.clearTimeout(this.frameId);
+    window.removeEventListener('pointerdown', this.activateAudio);
+    window.removeEventListener('keydown', this.activateAudio);
     window.removeEventListener('resize', this.handleResize);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     window.removeEventListener('blur', this.handleWindowBlur);
