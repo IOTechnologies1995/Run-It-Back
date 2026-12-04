@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SoundEngine } from './audio';
 import { InputController } from './input';
@@ -62,6 +66,9 @@ export class RunItBackEngine {
 
   private isSoftwareGl: boolean;
   private renderer: THREE.WebGLRenderer;
+  private composer?: EffectComposer;
+  private bloom?: UnrealBloomPass;
+  private outputPass?: OutputPass;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private envTexture: THREE.Texture;
@@ -298,6 +305,15 @@ export class RunItBackEngine {
       !this.isSoftwareGl && next.graphicsQuality === GraphicsQuality.HIGH;
     this.renderer.shadowMap.enabled = shadowsOn;
     this.keyLight.castShadow = shadowsOn;
+    if (shadowsOn && !this.composer) {
+      this.composer = new EffectComposer(this.renderer);
+      this.composer.addPass(new RenderPass(this.scene,this.camera));
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(1,1),.55,.35,1.1);
+      this.composer.addPass(this.bloom);
+      this.outputPass = new OutputPass(); this.composer.addPass(this.outputPass);
+    }
+    this.composer?.setPixelRatio(1);
+    this.composer?.setSize(Math.max(1,this.container.clientWidth),Math.max(1,this.container.clientHeight));
   }
 
   public refreshHighScores(scores: HighScoreData): void {
@@ -666,7 +682,8 @@ export class RunItBackEngine {
       this.updateCameraGameOver(dt);
     }
 
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer && this.settings.graphicsQuality === GraphicsQuality.HIGH && !this.isSoftwareGl) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
     this.scheduleNextFrame();
   };
 
@@ -1039,6 +1056,7 @@ export class RunItBackEngine {
     this.camera.fov = this.computeBaseFov(w, h);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    this.composer?.setSize(w,h);
   };
 
   private handleVisibilityChange = (): void => {
@@ -1092,6 +1110,7 @@ export class RunItBackEngine {
     this.purplePartMat.dispose();
     this.amberPartMat.dispose();
     this.redPartMat.dispose();
+    this.bloom?.dispose(); this.outputPass?.dispose(); this.composer?.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentElement === this.container) {
       this.container.removeChild(this.renderer.domElement);
