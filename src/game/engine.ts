@@ -752,7 +752,7 @@ export class RunItBackEngine {
 
   private echoWarningCooldown = 0;
   private stepPlaying(dt: number): void {
-    this.input.stepMotion(dt,this.physics.lane);
+    this.physics.setAnalogTarget(this.input.motionTarget());
     const warningEcho=this.temporal.echo;
     const warningDistance=Math.abs(warningEcho.distanceDelta);
     const warningThreat=this.settings.perspective==='FIRST' && warningEcho.active && warningEcho.sameBranch ? Math.max(0,1-warningDistance/24):0;
