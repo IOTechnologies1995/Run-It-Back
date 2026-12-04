@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 export interface MaterialLibrary {
+  facilityPanel: THREE.MeshStandardMaterial;
   deckMain: THREE.MeshStandardMaterial;
   deckFork: THREE.MeshStandardMaterial;
   deckMetalTrim: THREE.MeshStandardMaterial;
@@ -174,7 +175,25 @@ export function createMaterialLibrary(
   const crimsonStripeTex = createHazardStripeTexture('#dc2626', '#140c14', maxAniso);
   const shadowTex = createContactShadowTexture();
 
+  const panelCanvas = document.createElement('canvas');
+  panelCanvas.width = 512; panelCanvas.height = 256;
+  const pc = panelCanvas.getContext('2d')!;
+  pc.fillStyle = '#172532'; pc.fillRect(0,0,512,256);
+  pc.strokeStyle = '#435767'; pc.lineWidth = 3; pc.strokeRect(8,8,496,240);
+  pc.fillStyle = '#07141e'; pc.fillRect(20,20,300,216);
+  pc.fillStyle = '#38bdf8'; pc.font = 'bold 24px monospace'; pc.fillText('RECURSION',34,54);
+  pc.font = '16px monospace'; pc.fillText('SUBJECT 07',34,88);
+  pc.fillStyle = '#ff766b'; pc.fillText('CONTAINMENT FAILED',34,116);
+  pc.fillStyle = '#9db9c6'; pc.fillText('TIMELINE UNSTABLE',34,144);
+  pc.strokeStyle = '#22d3ee'; pc.beginPath(); pc.moveTo(34,196);
+  for(let i=0;i<24;i++) pc.lineTo(34+i*11,196+Math.sin(i*2.7)*15);
+  pc.stroke();
+  for(let i=0;i<8;i++){pc.fillStyle=i%3===0?'#e9a64b':'#405767';pc.fillRect(345,25+i*26,140,12);}
+  const panelTex = new THREE.CanvasTexture(panelCanvas);
+  panelTex.colorSpace = THREE.SRGBColorSpace;
+  const facilityPanel = new THREE.MeshStandardMaterial({map:panelTex,emissiveMap:panelTex,emissive:new THREE.Color('#ffffff'),emissiveIntensity:.45,roughness:.65});
   const textures = [
+    panelTex,
     deckTex,
     forkTex,
     amberStripeTex,
@@ -281,7 +300,7 @@ export function createMaterialLibrary(
   });
 
   const runnerArmor = new THREE.MeshStandardMaterial({
-    color: '#dbeafe',
+    color: '#354653',
     metalness: 0.78,
     roughness: 0.24,
   });
@@ -349,6 +368,7 @@ export function createMaterialLibrary(
   });
 
   const allMaterials: THREE.Material[] = [
+    facilityPanel,
     deckMain,
     deckFork,
     deckMetalTrim,
@@ -374,6 +394,7 @@ export function createMaterialLibrary(
   ];
 
   return {
+    facilityPanel,
     deckMain,
     deckFork,
     deckMetalTrim,
