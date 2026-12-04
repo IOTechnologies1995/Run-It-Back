@@ -46,7 +46,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 7.1.1
+          Run It Back - Alpha 7.2
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -641,7 +641,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 7.1.1
+            Run It Back - Alpha 7.2
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
