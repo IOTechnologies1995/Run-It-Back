@@ -113,11 +113,11 @@ export class WorldVisualPool {
 
     this.coinPool = new MeshPool(() => createCollectibleMesh(mats), 64);
     this.archStraightPool = new MeshPool(
-      () => createSceneryArch(mats, 14.5),
+      () => createSceneryArch(mats, WORLD_CONSTANTS.TRACK_WIDTH + 3),
       10
     );
     this.archWidePool = new MeshPool(
-      () => createSceneryArch(mats, 26.5),
+      () => createSceneryArch(mats, WORLD_CONSTANTS.TRACK_WIDTH + WORLD_CONSTANTS.BRANCH_HALF_SPREAD * 2 + 3),
       10
     );
     this.deckMeshPool = new MeshPool(
@@ -279,13 +279,14 @@ export class WorldVisualPool {
     // Sci-fi architectural megastructure arch (every segment on High/Med, every 2nd on Low)
     let scenery: THREE.Group | undefined;
     const isWide = data.kind !== SegmentKind.STRAIGHT;
-    const includeArch =
-      this.quality !== GraphicsQuality.LOW || data.index % 2 === 0;
+    const includeArch = true;
     if (includeArch) {
       scenery = isWide
         ? this.archWidePool.acquire()
         : this.archStraightPool.acquire();
       scenery.position.set(0, 0, midZ);
+      const fracture = scenery.getObjectByName('fracture');
+      if (fracture) fracture.visible = data.index >= 45 && this.quality !== GraphicsQuality.LOW;
       group.add(scenery);
     }
 
