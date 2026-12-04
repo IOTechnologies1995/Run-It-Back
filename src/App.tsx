@@ -29,7 +29,7 @@ const INITIAL_HUD: HudSnapshot = {
   score: 0,
   highScore: 0,
   distance: 0,
-  speedKmh: 66,
+  speedKmh: 34,
   coinsCollected: 0,
   rewindsUsed: 0,
   isStumbling: false,
@@ -105,10 +105,6 @@ export default function App() {
     engineRef.current?.returnToMenu();
   }, []);
 
-  const handleTriggerAnchor = useCallback(() => {
-    engineRef.current?.triggerAnchorAction();
-  }, []);
-
   const handleUpdateSettings = useCallback((next: GameSettings) => {
     setSettings(next);
     saveSettings(next);
@@ -140,7 +136,6 @@ export default function App() {
         <GameHud
           hud={hud}
           onPause={handlePause}
-          onTriggerAnchor={handleTriggerAnchor}
         />
       )}
 
