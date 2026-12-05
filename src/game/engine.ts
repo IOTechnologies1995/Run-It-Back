@@ -319,6 +319,8 @@ export class RunItBackEngine {
     this.worldPool.clearAll();
     this.physics.reset();
     this.temporal.reset();
+    this.stability = 100;
+    this.stabilityWarning = false;
 
     this.score = 0;
     this.maxDistanceReached = 0;
@@ -486,6 +488,8 @@ export class RunItBackEngine {
     if (t >= 1) {
         const snap = this.surgeFrom;
         this.physics.restoreSnapshot(this.surgeTo);
+        this.stability = Math.min(100, this.stability + WORLD_CONSTANTS.STABILITY_SURGE_RESTORE);
+        if (this.stability > 25) this.stabilityWarning = false;
         const z = this.physics.z;
         this.maxDistanceReached = Math.max(this.maxDistanceReached, -z);
         this.temporal.onSurge(snap, this.physics.captureSnapshot());
@@ -766,8 +770,20 @@ export class RunItBackEngine {
     this.keyLight.target.position.set(0, 0, this.menuCruiseZ - 14);
   }
 
+  private stability = 100;
+  private stabilityWarning = false;
+  private stabilityDuration(): number {
+    return Math.max(WORLD_CONSTANTS.STABILITY_MIN_DURATION, WORLD_CONSTANTS.STABILITY_DURATION - this.maxDistanceReached / 100);
+  }
   private echoWarningCooldown = 0;
   private stepPlaying(dt: number): void {
+    this.stability = Math.max(0, this.stability - dt * 100 / this.stabilityDuration());
+    if (this.stability <= 25 && !this.stabilityWarning) {
+      this.stabilityWarning = true;
+      this.audio.playAnchorSet();
+      triggerHaptic(this.settings.hapticsEnabled, 35);
+    }
+    if (this.stability <= 0) { this.endRun(DeathCause.TEMPORAL_COLLAPSE); return; }
     this.audio.setAmbience(Math.floor(this.world.getSegmentIndexAtZ(this.physics.z)/8)%3);
     this.physics.setAnalogTarget(this.input.motionTarget());
     const warningEcho=this.temporal.echo;
@@ -955,6 +971,8 @@ export class RunItBackEngine {
 
     if (t >= 1) {
       this.physics.restoreSnapshot(this.rewindTo);
+      this.stability = 100;
+      this.stabilityWarning = false;
       this.playerRig.root.position.set(this.physics.x, this.physics.y, this.physics.z);
       this.rewindFrom = null;
       this.rewindTo = null;
@@ -1043,6 +1061,9 @@ export class RunItBackEngine {
       distance: Math.max(0, Math.floor(-this.physics.z)),
       speedKmh: Math.round(this.physics.speed * 3.6),
       coinsCollected: this.coinsCollected,
+      stability: this.stability,
+      stabilitySeconds: Math.ceil(this.stability * this.stabilityDuration() / 100),
+      anchorBlocked: this.temporal.isAnchorBlocked(this.physics.z),
       surgeEnergy: this.surgeEnergy,
       surgeFlash: this.surgeFlash,
       rewindsUsed: this.temporal.rewindsUsed,
