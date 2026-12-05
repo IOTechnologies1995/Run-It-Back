@@ -24,7 +24,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   const isSurging = hud.state === GameState.SURGING;
   const isRewinding = hud.state === GameState.REWINDING;
   const cooldownPct = Math.round(hud.anchorCooldown * 100);
-  const canAnchor = hud.state === GameState.PLAYING && hud.anchorCooldown <= 0.01;
+  const canAnchor = hud.state === GameState.PLAYING && hud.anchorCooldown <= 0.01 && !hud.anchorBlocked;
 
   const echoRelation =
     hud.echo.distanceMeters > 0
@@ -121,6 +121,10 @@ export const GameHud: React.FC<GameHudProps> = ({
           </button>
         </div>
 
+        <div className="mt-2 holo-pane border border-cyan-500/30 px-3 py-2" style={{color:hud.stability<=25?'#fda4af':hud.stability<=55?'#fcd34d':'#67e8f9'}}>
+          <div className="flex justify-between text-xs font-mono"><span>{hud.stability<=25?'CRITICAL · REWIND REQUIRED':hud.stability<=55?'DESTABILIZING':'TEMPORAL STABILITY'}</span><span>{Math.ceil(hud.stability)}% · {hud.stabilitySeconds}s</span></div>
+          <div className="mt-1 h-2 bg-slate-800" role="progressbar" aria-label="Temporal stability" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.ceil(hud.stability)}><div className="h-full" style={{width:hud.stability+'%',background:'currentColor'}}/></div>
+        </div>
         {/* Mobile Best Score + Active Echo Tracker Row */}
         <div className="mt-2 flex flex-col gap-1.5">
           <div className="sm:hidden text-xs text-slate-400 pl-1 font-mono-tabular">
@@ -222,7 +226,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               ) : (
                 <History className="w-5 h-5 text-purple-300" />
               )}
-              <span>{canAnchor ? 'Tap: ' + hud.anchorActionLabel : 'Recharging'}</span>
+              <span>{canAnchor ? 'Tap: ' + hud.anchorActionLabel : hud.anchorBlocked ? 'Advance past anchor' : 'Recharging'}</span>
               <span className="hidden sm:inline text-xs font-mono-tabular text-purple-300/80 ml-1">
                 [E]
               </span>
