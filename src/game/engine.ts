@@ -702,8 +702,8 @@ export class RunItBackEngine {
       const fov=this.computeBaseFov(this.container.clientWidth,this.container.clientHeight);
       if(this.camera.fov!==fov){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
     }
-    this.viewArms.root.visible = firstPerson;
-    if(firstPerson) this.viewArms.update(dt,this.state,this.settings.reducedEffects,this.camera.aspect,this.camera.fov,this.stability,this.surgeEnergy,this.physics.isSliding,this.physics.isGrounded);
+    this.viewArms.root.visible = firstPerson && this.settings.showViewArms;
+    if(firstPerson && this.settings.showViewArms) this.viewArms.update(dt,this.state,this.settings.reducedEffects,this.camera.aspect,this.camera.fov,this.stability,this.surgeEnergy,this.physics.isSliding,this.physics.isGrounded);
     const playerVisible = this.playerRig.root.visible;
     if (firstPerson) this.playerRig.root.visible = false;
     this.renderer.render(this.scene, this.camera);
