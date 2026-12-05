@@ -9,6 +9,7 @@ export enum GameState {
 
 export enum DeathCause {
   NONE = 'NONE',
+  TEMPORAL_COLLAPSE = 'TEMPORAL_COLLAPSE',
   TEMPORAL_PARADOX = 'TEMPORAL_PARADOX',
   MAJOR_HAZARD = 'MAJOR_HAZARD',
   FALL = 'FALL',
@@ -162,6 +163,9 @@ export interface HudSnapshot {
   distance: number;
   speedKmh: number;
   coinsCollected: number;
+  stability: number;
+  stabilitySeconds: number;
+  anchorBlocked: boolean;
   surgeEnergy: number;
   surgeFlash: number;
   rewindsUsed: number;
@@ -207,6 +211,10 @@ export const WORLD_CONSTANTS = {
   ECHO_GRACE_SEC: 1.0,
   TIMELINE_SAMPLE_RATE: 60,
   MAX_TIMELINE_FRAMES: 3600, // 60 seconds cap for memory efficiency
+  STABILITY_DURATION: 90,
+  STABILITY_MIN_DURATION: 45,
+  STABILITY_SURGE_RESTORE: 15,
+  MIN_REWIND_DISTANCE: 44,
   SURGE_COST: 75,
   SURGE_DISTANCE: 66,
   COIN_SCORE: 25,
