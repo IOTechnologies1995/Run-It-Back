@@ -2,9 +2,9 @@ import {useEffect,useState} from 'react';
 const scenes=[
 ['THE EXPERIMENT','Humanity had conquered distance. Time was the final frontier. Project RECURSION was created to cross it.'],
 ['SUBJECT 07','Seven candidates. One successful synchronization. You were the first human capable of navigating time itself.'],
-['CONTAINMENT FAILURE','The experiment succeeded. Containment did not.'],
+['CONTAINMENT FAILURE','The experiment succeeded. Containment did not. Your temporal stability is failing. Only rewinding can fully restore it.'],
 ['THE ECHO','Every alteration leaves something behind. A remnant of yourself from a timeline that should no longer exist. And it wants to become whole again.'],
-['YOUR ONLY CHANCE','Harvest tachyons. Manipulate the timeline. Stay ahead of your duplicate. If it touches you, neither of you will exist.'],
+['YOUR ONLY CHANCE','Harvest tachyons. Surge to buy time. Rewind before your stability runs out, and stay ahead of your duplicate. If it touches you, neither of you will exist.'],
 ['RUN','There is no rescue coming. There is no going home. There is only forward.']
 ];
 const art=(p:number)=>import.meta.env.BASE_URL+'story/panel-'+(p+1)+'.jpg';
@@ -18,7 +18,7 @@ export function StoryComic({onFinish,sound,reducedEffects}:{onFinish:()=>void;so
  const go=(target:number)=>{if(outgoing!==null||target<0||target>5||target===page)return;if(!reduced)setOutgoing(page);setPage(target)};
  const next=()=>{if(outgoing!==null)return;if(page===5)onFinish();else go(page+1)};
  useEffect(()=>{if(outgoing===null)return;const t=window.setTimeout(()=>setOutgoing(null),850);return()=>clearTimeout(t)},[outgoing]);
- useEffect(()=>{if(!auto||page===5||outgoing!==null)return;const t=window.setTimeout(()=>{if(!reduced)setOutgoing(page);setPage(p=>Math.min(5,p+1))},[11000,10500,8500,12500,12000,9500][page]);return()=>clearTimeout(t)},[auto,page,outgoing,reduced]);
+ useEffect(()=>{if(!auto||page===5||outgoing!==null)return;const t=window.setTimeout(()=>{if(!reduced)setOutgoing(page);setPage(p=>Math.min(5,p+1))},[11000,10500,12500,12500,16000,9500][page]);return()=>clearTimeout(t)},[auto,page,outgoing,reduced]);
  useEffect(()=>{if(!sound)return;let ctx:AudioContext|undefined;try{ctx=new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime([82,110,55,65,130,98][page],ctx.currentTime);g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(sound*.08,ctx.currentTime+.4);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+2.6);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+2.8)}catch{}return()=>{if(ctx)void ctx.close().catch(()=>{})}},[page,sound]);
  const picture=(p:number,animated:boolean)=>missing.includes(p)?<div className="comic-fallback">0{p+1}</div>:<img draggable={false} className={animated?'comic-art comic-pan-'+p:'comic-art'} src={art(p)} onError={()=>setMissing(old=>old.includes(p)?old:[...old,p])} alt={scenes[p][0]}/>;
  return <section className="comic-screen" aria-label="Project RECURSION story" data-comic-static={reduced}>
