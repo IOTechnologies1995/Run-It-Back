@@ -47,7 +47,7 @@ export const MainMenuOverlay: React.FC<MainMenuProps> = ({
           RUN IT BACK
         </h1>
         <p className="mt-2 text-xs text-slate-400">
-          Run It Back - Alpha 8.3.3
+          Run It Back - Alpha 8.3.4
         </p>
 
         {/* Clean Unboxed High Score Summary */}
@@ -198,6 +198,8 @@ function describeDeathCause(cause: DeathCause): {
   accentClass: string;
 } {
   switch (cause) {
+    case DeathCause.TEMPORAL_COLLAPSE:
+      return {title:'Temporal Integrity Lost',detail:'Subject 07 could no longer maintain synchronization with the timeline. Existence terminated.',accentClass:'text-rose-400'};
     case DeathCause.TEMPORAL_PARADOX:
       return {
         title: 'Temporal Paradox',
@@ -584,7 +586,7 @@ export const HowToPlayModal: React.FC<{ onClose: () => void }> = ({
               Rolling Temporal Anchors (ANCHOR A & ANCHOR B)
             </h3>
             <p className="text-xs text-slate-300">
-              Tap the gameplay screen (or press E / Shift) to drop Point A. Tap again to set Point B and immediately rewind back to Point A, restoring your exact position and movement state. Setting another anchor replaces the oldest anchor and rewinds you to the preceding anchor. World layouts stay identical, and previously collected Tachyons cannot be collected twice.
+              Temporal stability begins at 100% and drains during active running. Rewind before it reaches zero to restore stability. Travel at least 44m beyond the destination anchor before rewinding. Surge restores 15 percentage points. Tap the gameplay screen (or press E / Shift) to drop Point A. Tap again to set Point B and immediately rewind back to Point A, restoring your exact position and movement state. Setting another anchor replaces the oldest anchor and rewinds you to the preceding anchor. World layouts stay identical, and previously collected Tachyons cannot be collected twice.
             </p>
           </div>
 
@@ -657,7 +659,7 @@ export const AboutModal: React.FC<{
 
         <div>
           <div className="font-display text-xl font-bold text-cyan-300">
-            Run It Back - Alpha 8.3.3
+            Run It Back - Alpha 8.3.4
           </div>
           <div className="text-xs text-slate-400 mt-0.5">
             Developed by IO TechTronics
