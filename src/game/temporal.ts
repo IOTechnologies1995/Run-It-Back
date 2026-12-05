@@ -112,8 +112,8 @@ export class TemporalSystem {
       return { action: 'COOLDOWN' };
     }
 
-    const destination = this.anchorB ?? this.anchorA;
-    if (destination && destination.snapshot.z - currentSnapshot.z < WORLD_CONSTANTS.MIN_REWIND_DISTANCE) {
+    const targetAnchor = this.anchorB ?? this.anchorA;
+    if (targetAnchor && targetAnchor.snapshot.z - currentSnapshot.z < WORLD_CONSTANTS.MIN_REWIND_DISTANCE) {
       return { action: 'COOLDOWN' };
     }
     // Ensure the exact current moment is pushed into timeline
