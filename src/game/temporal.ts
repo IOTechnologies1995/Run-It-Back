@@ -112,6 +112,10 @@ export class TemporalSystem {
       return { action: 'COOLDOWN' };
     }
 
+    const destination = this.anchorB ?? this.anchorA;
+    if (destination && destination.snapshot.z - currentSnapshot.z < WORLD_CONSTANTS.MIN_REWIND_DISTANCE) {
+      return { action: 'COOLDOWN' };
+    }
     // Ensure the exact current moment is pushed into timeline
     this.liveTimeline.push({ ...currentSnapshot });
     const currentIdx = this.liveTimeline.length - 1;
@@ -356,6 +360,11 @@ export class TemporalSystem {
     this.echo.isGrounded = alpha < 0.5 ? f0.isGrounded : f1.isGrounded;
     this.echo.runCycle = f0.runCycle + (f1.runCycle - f0.runCycle) * alpha;
     this.echo.distanceDelta = this.echo.z - player.z;
+  }
+
+  public isAnchorBlocked(z: number): boolean {
+    const destination = this.anchorB ?? this.anchorA;
+    return !!destination && destination.snapshot.z - z < WORLD_CONSTANTS.MIN_REWIND_DISTANCE;
   }
 
   public getActionLabel(): string {
