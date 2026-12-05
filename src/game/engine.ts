@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ViewArms } from './viewArms';
 import { SoundEngine } from './audio';
 import { InputController } from './input';
 import { createMaterialLibrary, MaterialLibrary } from './materials';
@@ -78,6 +79,7 @@ export class RunItBackEngine {
   private audio = new SoundEngine();
   private input: InputController;
 
+  private viewArms = new ViewArms();
   private playerRig: RunnerRig;
   private echoRig: RunnerRig;
   private anchorARig: AnchorBeaconRig;
@@ -163,6 +165,8 @@ export class RunItBackEngine {
     const h = Math.max(1, container.clientHeight);
     this.camera = new THREE.PerspectiveCamera(this.computeBaseFov(w, h), w / h, 0.2, 220);
 
+    this.scene.add(this.camera);
+    this.camera.add(this.viewArms.root);
     // Procedural Studio Environment Map for crisp metallic/gold PBR reflections
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -319,6 +323,7 @@ export class RunItBackEngine {
     this.worldPool.clearAll();
     this.physics.reset();
     this.temporal.reset();
+    this.viewArms.reset();
     this.stability = 100;
     this.stabilityWarning = false;
 
@@ -404,6 +409,7 @@ export class RunItBackEngine {
     if (res.action === 'COOLDOWN') return;
 
     if (res.action === 'SET_A') {
+      this.viewArms.pulse();
       this.audio.playAnchorSet();
       triggerHaptic(this.settings.hapticsEnabled, 25);
       this.spawnBurst(snap.x, snap.y + 1.1, snap.z, this.purplePartMat, 14, 6);
@@ -696,6 +702,8 @@ export class RunItBackEngine {
       const fov=this.computeBaseFov(this.container.clientWidth,this.container.clientHeight);
       if(this.camera.fov!==fov){this.camera.fov=fov;this.camera.updateProjectionMatrix();}
     }
+    this.viewArms.root.visible = firstPerson;
+    if(firstPerson) this.viewArms.update(dt,this.state,this.settings.reducedEffects,this.camera.aspect,this.camera.fov,this.stability,this.surgeEnergy,this.physics.isSliding,this.physics.isGrounded);
     const playerVisible = this.playerRig.root.visible;
     if (firstPerson) this.playerRig.root.visible = false;
     this.renderer.render(this.scene, this.camera);
@@ -1158,6 +1166,7 @@ export class RunItBackEngine {
 
     this.input.detach();
     this.audio.dispose();
+    this.viewArms.dispose();
     this.worldPool.dispose();
     this.mats.dispose();
     this.envTexture.dispose();
