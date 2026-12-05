@@ -135,6 +135,7 @@ export interface GameSettings {
   bloomIntensity: number;
   reducedEffects: boolean;
   perspective: 'FIRST' | 'THIRD';
+  showViewArms: boolean;
   motionEnabled: boolean;
   motionSensitivity: number;
   motionDeadZone: number;
